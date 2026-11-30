@@ -1,0 +1,75 @@
+import Image from "next/image";
+import Reveal from "@/components/Reveal";
+
+type Sponsor = {
+  nombre: string;
+  /** Ruta en /public, p. ej. "/sponsors/panaderia.png". Sin logo se muestra el placeholder. */
+  logo?: string;
+  url?: string;
+};
+
+// Cargá acá los sponsors reales.
+const sponsors: Sponsor[] = [
+  { nombre: "Sponsor 1" },
+  { nombre: "Sponsor 2" },
+  { nombre: "Sponsor 3" },
+  { nombre: "Sponsor 4" },
+  { nombre: "Sponsor 5" },
+  { nombre: "Sponsor 6" },
+];
+
+function Logo({ nombre, logo }: Sponsor) {
+  return logo ? (
+    <Image
+      src={logo}
+      alt={nombre}
+      width={160}
+      height={64}
+      className="h-16 w-40 object-contain opacity-70 grayscale transition hover:opacity-100 hover:grayscale-0"
+    />
+  ) : (
+    <div className="flex h-16 w-40 items-center justify-center rounded-2xl border border-dashed border-gray-300 bg-white/60 text-sm font-medium text-gray-400">
+      {nombre}
+    </div>
+  );
+}
+
+function Lista({ duplicada = false }: { duplicada?: boolean }) {
+  return (
+    // mx (no gap) para que cada copia mida exactamente el 50% del carril.
+    <ul className="flex shrink-0" aria-hidden={duplicada || undefined}>
+      {sponsors.map((s) => (
+        <li key={s.nombre} className="mx-4 shrink-0">
+          {s.url ? (
+            <a href={s.url} target="_blank" rel="noopener noreferrer" tabIndex={duplicada ? -1 : undefined}>
+              <Logo {...s} />
+            </a>
+          ) : (
+            <Logo {...s} />
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default function SponsorsMarquee() {
+  return (
+    <section aria-labelledby="sponsors-titulo" className="pt-20 pb-4 md:pt-24">
+      <Reveal>
+        <h2
+          id="sponsors-titulo"
+          className="mb-6 px-4 text-center text-sm font-semibold tracking-widest text-gray-500 uppercase"
+        >
+          Nos acompañan
+        </h2>
+      </Reveal>
+      <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
+        <div className="flex w-max animate-marquee hover:[animation-play-state:paused] motion-reduce:animate-none">
+          <Lista />
+          <Lista duplicada />
+        </div>
+      </div>
+    </section>
+  );
+}

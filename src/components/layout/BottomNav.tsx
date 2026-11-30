@@ -1,3 +1,6 @@
+"use client";
+
+import { usePathname } from "next/navigation";
 import { Calendar, CreditCard, Home, User } from "lucide-react";
 
 const items = [
@@ -8,10 +11,14 @@ const items = [
 ];
 
 export default function BottomNav() {
+  const pathname = usePathname();
+
+  if (!pathname.startsWith("/socio")) return null;
+
   return (
     <nav
       aria-label="Navegación principal"
-      className="fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-md rounded-t-3xl bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-1px_3px_rgb(0_0_0/0.08)]"
+      className="fixed inset-x-0 bottom-0 z-50 w-full rounded-t-3xl bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-1px_3px_rgb(0_0_0/0.08)]"
     >
       <ul className="grid grid-cols-4 px-2 py-2">
         {items.map(({ label, icon: Icon, active }) => (

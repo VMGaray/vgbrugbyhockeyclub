@@ -3,4 +3,20 @@
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  /* Carrusel de sponsors: la lista va duplicada, -50% = una copia completa */
+  --animate-marquee: marquee 30s linear infinite;
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+/* Preloader ya visto en esta sesión: no se pinta (ver script en layout.tsx) */
+html[data-preloader-visto] #preloader {
+  display: none;
 }
