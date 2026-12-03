@@ -1313,9 +1313,9 @@ export default function InstagramIcon({ size = 18, className }: { size?: number;
  */
 
 /** Número en formato internacional, sin "+", espacios ni guiones. */
-export const WHATSAPP_NUMERO = "5493546404736";
+export const WHATSAPP_NUMERO = "";
 /** Cómo se muestra el número en la web. */
-export const WHATSAPP_TEXTO = "3546 40-4736 - Nati";
+export const WHATSAPP_TEXTO = "Escribinos por WhatsApp";
 /** Mensaje que aparece precargado en el chat. */
 export const WHATSAPP_MENSAJE =
   "¡Hola! Quiero consultar información para sumarme al VGB Rugby y Hockey Club.";

@@ -5,10 +5,14 @@
  * desde componentes de servidor.)
  */
 
-/** Número en formato internacional, sin "+", espacios ni guiones. */
-export const WHATSAPP_NUMERO = "5493546404736";
-/** Cómo se muestra el número en la web. */
-export const WHATSAPP_TEXTO = "3546 40-4736 - Nati";
+/**
+ * Número en formato internacional, sin "+", espacios ni guiones (p. ej. "5493546000000").
+ * PENDIENTE: cargar el número real. Mientras esté vacío, los links abren WhatsApp
+ * para elegir a quién escribir, con el mensaje ya precargado.
+ */
+export const WHATSAPP_NUMERO = "";
+/** Cómo se muestra el contacto en la web (p. ej. "3546 00-0000 - Nombre"). */
+export const WHATSAPP_TEXTO = "Escribinos por WhatsApp";
 /** Mensaje que aparece precargado en el chat. */
 export const WHATSAPP_MENSAJE =
   "¡Hola! Quiero consultar información para sumarme al VGB Rugby y Hockey Club.";

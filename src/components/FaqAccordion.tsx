@@ -7,7 +7,6 @@ import Reveal from "@/components/Reveal";
 import {
   MAPS_URL,
   UBICACION_TEXTO,
-  WHATSAPP_TEXTO,
   WHATSAPP_URL,
   deportes,
 } from "@/lib/club";
@@ -53,9 +52,9 @@ const preguntas: Pregunta[] = [
     pregunta: "¿Cómo me asocio al club?",
     respuesta: (
       <>
-        Escribinos por WhatsApp a{" "}
+        Escribinos por{" "}
         <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={enlace}>
-          {WHATSAPP_TEXTO}
+          WhatsApp
         </a>{" "}
         o acercate en horario de entrenamiento y te contamos todo lo necesario para sumarte.
       </>
