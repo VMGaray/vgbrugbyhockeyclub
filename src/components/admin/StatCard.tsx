@@ -5,6 +5,11 @@ type StatCardProps = {
   value: string;
   icon: LucideIcon;
   trend: number;
+  /**
+   * Para métricas donde bajar es bueno (p. ej. Morosidad):
+   * una tendencia negativa se muestra en verde y una positiva en rojo.
+   */
+  invertTrend?: boolean;
 };
 
 export default function StatCard({
@@ -12,27 +17,32 @@ export default function StatCard({
   value,
   icon: Icon,
   trend,
+  invertTrend = false,
 }: StatCardProps) {
-  const positive = trend >= 0;
-  const TrendIcon = positive ? TrendingUp : TrendingDown;
+  const sube = trend >= 0;
+  const esBueno = invertTrend ? !sube : sube;
+  const TrendIcon = sube ? TrendingUp : TrendingDown;
 
   return (
-    <article className="flex items-center gap-4 rounded-3xl bg-white p-4 shadow-sm">
-      <div className="rounded-2xl bg-black p-3 text-yellow-500">
-        <Icon size={24} aria-hidden />
+    <article className="flex flex-col gap-5 rounded-3xl border border-white/10 bg-surface p-5">
+      <div className="flex items-start justify-between gap-4">
+        <div className="rounded-2xl border border-gold/20 bg-gold/10 p-3 text-gold">
+          <Icon size={22} aria-hidden />
+        </div>
+        <p
+          className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-semibold ${
+            esBueno ? "bg-emerald-400/10 text-emerald-400" : "bg-red-400/10 text-red-400"
+          }`}
+        >
+          <TrendIcon size={16} aria-hidden />
+          {trend.toLocaleString("es-AR", { signDisplay: "always" })}%
+          <span className="sr-only">{esBueno ? " (favorable)" : " (desfavorable)"}</span>
+        </p>
       </div>
-      <div className="min-w-0 flex-1">
-        <h3 className="text-sm font-medium text-gray-500">{title}</h3>
-        <p className="text-2xl font-bold">{value}</p>
+      <div className="min-w-0">
+        <h3 className="text-sm font-medium text-neutral-400">{title}</h3>
+        <p className="font-display text-3xl font-black tracking-tight text-white">{value}</p>
       </div>
-      <p
-        className={`flex items-center gap-1 text-sm font-semibold ${
-          positive ? "text-green-600" : "text-red-600"
-        }`}
-      >
-        <TrendIcon size={16} aria-hidden />
-        {trend.toLocaleString("es-AR", { signDisplay: "always" })}%
-      </p>
     </article>
   );
 }

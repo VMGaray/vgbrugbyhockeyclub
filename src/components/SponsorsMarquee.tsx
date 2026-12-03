@@ -25,10 +25,10 @@ function Logo({ nombre, logo }: Sponsor) {
       alt={nombre}
       width={160}
       height={64}
-      className="h-16 w-40 object-contain opacity-70 grayscale transition hover:opacity-100 hover:grayscale-0"
+      className="h-16 w-40 object-contain opacity-60 brightness-0 invert transition duration-300 hover:opacity-100 hover:brightness-100 hover:invert-0"
     />
   ) : (
-    <div className="flex h-16 w-40 items-center justify-center rounded-2xl border border-dashed border-gray-300 bg-white/60 text-sm font-medium text-gray-400">
+    <div className="flex h-16 w-40 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-sm font-medium text-neutral-400">
       {nombre}
     </div>
   );
@@ -55,11 +55,11 @@ function Lista({ duplicada = false }: { duplicada?: boolean }) {
 
 export default function SponsorsMarquee() {
   return (
-    <section aria-labelledby="sponsors-titulo" className="pt-20 pb-4 md:pt-24">
+    <section aria-labelledby="sponsors-titulo" className="pt-16 pb-4 md:pt-20">
       <Reveal>
         <h2
           id="sponsors-titulo"
-          className="mb-6 px-4 text-center text-sm font-semibold tracking-widest text-gray-500 uppercase"
+          className="mb-6 px-4 text-center text-sm font-semibold tracking-widest text-neutral-400 uppercase"
         >
           Nos acompañan
         </h2>

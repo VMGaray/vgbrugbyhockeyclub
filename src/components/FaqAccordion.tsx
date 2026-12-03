@@ -15,7 +15,7 @@ import {
 type Pregunta = { pregunta: string; respuesta: ReactNode };
 
 const enlace =
-  "font-semibold text-black underline decoration-yellow-500 decoration-2 underline-offset-4 hover:text-yellow-700";
+  "font-semibold text-gold underline decoration-gold/40 decoration-2 underline-offset-4 transition-colors hover:text-gold-bright hover:decoration-gold-bright";
 
 /** Horarios generados desde los mismos datos que las tarjetas de "Nuestros deportes". */
 function HorariosReales() {
@@ -23,11 +23,11 @@ function HorariosReales() {
     <div className="flex flex-col gap-4">
       {deportes.map((d) => (
         <div key={d.nombre}>
-          <p className="font-semibold text-black">{d.nombre}</p>
+          <p className="font-semibold text-white">{d.nombre}</p>
           <ul className="mt-1 flex list-disc flex-col gap-1 pl-5">
             {d.categorias.map((c) => (
               <li key={c.nombre}>
-                <span className="font-medium text-black">
+                <span className="font-medium text-white">
                   {c.nombre}
                   {c.edad && ` (${c.edad})`}:
                 </span>{" "}
@@ -65,8 +65,8 @@ const preguntas: Pregunta[] = [
     pregunta: "¿Qué edades y categorías hay en Rugby y Hockey?",
     respuesta: (
       <>
-        <strong className="text-black">Rugby:</strong> arrancamos con <strong className="text-black">Rugby Tag desde los 4 años</strong> (de 4 a 8 años) y seguimos con Infantiles, Juveniles y Superior.{" "}
-        <strong className="text-black">Hockey:</strong> entrenan Séptima, Sexta y Primera. Consultanos qué categoría te corresponde.
+        <strong className="text-white">Rugby:</strong> arrancamos con <strong className="text-white">Rugby Tag desde los 4 años</strong> (de 4 a 8 años) y seguimos con Infantiles, Juveniles y Superior.{" "}
+        <strong className="text-white">Hockey:</strong> entrenan Séptima, Sexta y Primera. Consultanos qué categoría te corresponde.
       </>
     ),
   },
@@ -103,7 +103,11 @@ function Item({
   const reducirMovimiento = useReducedMotion();
 
   return (
-    <div className="rounded-3xl bg-white shadow-sm">
+    <div
+      className={`rounded-3xl border bg-surface transition-colors duration-300 ${
+        abierto ? "border-gold/30" : "border-white/10 hover:border-white/20"
+      }`}
+    >
       <h3>
         <button
           type="button"
@@ -111,12 +115,12 @@ function Item({
           aria-expanded={abierto}
           aria-controls={`${id}-panel`}
           onClick={onToggle}
-          className="flex w-full items-center justify-between gap-4 rounded-3xl px-6 py-5 text-left font-semibold md:text-lg"
+          className="flex w-full items-center justify-between gap-4 rounded-3xl px-6 py-5 text-left font-semibold text-white md:text-lg"
         >
           {pregunta}
           <span
             className={`flex size-8 shrink-0 items-center justify-center rounded-full transition-colors ${
-              abierto ? "bg-yellow-500 text-black" : "bg-gray-100 text-gray-700"
+              abierto ? "bg-gold text-black" : "bg-white/10 text-neutral-300"
             }`}
           >
             <Plus
@@ -141,7 +145,7 @@ function Item({
             transition={{ duration: reducirMovimiento ? 0 : 0.3, ease: "easeInOut" }}
             className="overflow-hidden"
           >
-            <div className="px-6 pb-6 text-gray-600">{respuesta}</div>
+            <div className="px-6 pb-6 text-neutral-300">{respuesta}</div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -158,23 +162,36 @@ export default function FaqAccordion() {
       aria-labelledby="faq-titulo"
       // pb-28 en mobile: al llegar al final, la última pregunta queda por encima
       // del botón flotante de WhatsApp (bottom-6 + 56px de alto).
-      className="scroll-mt-24 px-4 pt-12 pb-28 md:px-12 md:py-16 lg:px-24"
+      className="scroll-mt-24 px-4 pt-16 pb-28 md:px-12 md:py-24 lg:px-24"
     >
-      <Reveal>
-        <h2 id="faq-titulo" className="mb-6 text-2xl font-bold md:text-3xl">
-          Preguntas frecuentes
-        </h2>
-      </Reveal>
-      <div className="flex max-w-3xl flex-col gap-3">
-        {preguntas.map((p, i) => (
-          <Reveal key={p.pregunta} delay={i * 0.06}>
-            <Item
-              {...p}
-              abierto={abierta === i}
-              onToggle={() => setAbierta(abierta === i ? null : i)}
-            />
-          </Reveal>
-        ))}
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_2fr] lg:gap-16">
+        <Reveal className="lg:sticky lg:top-28 lg:self-start">
+          <p className="mb-3 text-xs font-semibold tracking-[0.3em] text-gold uppercase">FAQ</p>
+          <h2
+            id="faq-titulo"
+            className="font-display text-3xl font-black text-white uppercase md:text-5xl"
+          >
+            Preguntas frecuentes
+          </h2>
+          <p className="mt-4 max-w-sm text-neutral-300">
+            ¿No encontrás lo que buscás? Escribinos por{" "}
+            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={enlace}>
+              WhatsApp
+            </a>
+            .
+          </p>
+        </Reveal>
+        <div className="flex flex-col gap-3">
+          {preguntas.map((p, i) => (
+            <Reveal key={p.pregunta} delay={i * 0.06}>
+              <Item
+                {...p}
+                abierto={abierta === i}
+                onToggle={() => setAbierta(abierta === i ? null : i)}
+              />
+            </Reveal>
+          ))}
+        </div>
       </div>
     </section>
   );

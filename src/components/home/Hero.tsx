@@ -1,155 +1,132 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
+import { useRef } from "react";
+import Link from "next/link";
 import {
+  MotionConfig,
   motion,
   useReducedMotion,
   useScroll,
   useTransform,
-  type MotionStyle,
+  type Variants,
 } from "motion/react";
-import PaloHockey from "@/components/home/PaloHockey";
-import PelotaRugby from "@/components/home/PelotaRugby";
+import { ArrowRight, IdCard } from "lucide-react";
+import FotoConRespaldo from "@/components/FotoConRespaldo";
 
-type FlotanteProps = {
-  /** Capa externa: parallax de scroll (useTransform). */
-  parallax?: MotionStyle;
-  /** Capa interna: flotación continua. */
-  duracion: number;
-  amplitud: number;
-  angulo: number;
-  desfase?: number;
-  origen?: string;
-  quieto: boolean;
-  children: ReactNode;
+const contenedor: Variants = {
+  oculto: {},
+  visible: { transition: { staggerChildren: 0.12, delayChildren: 0.15 } },
 };
 
-/**
- * Dos capas para que el parallax del scroll y la flotación en bucle
- * no se pisen (ambas animan `y` y `rotate`).
- */
-function Flotante({
-  parallax,
-  duracion,
-  amplitud,
-  angulo,
-  desfase = 0,
-  origen = "50% 50%",
-  quieto,
-  children,
-}: FlotanteProps) {
-  const bucle = {
-    duration: duracion,
-    repeat: Infinity,
-    ease: "easeInOut",
-    delay: desfase,
-  } as const;
-
-  return (
-    <motion.div style={quieto ? undefined : parallax}>
-      <motion.div
-        className="pointer-events-auto cursor-default"
-        style={{ transformOrigin: origen }}
-        animate={
-          quieto
-            ? undefined
-            : { y: [0, -amplitud, 0], rotate: [-angulo, angulo, -angulo] }
-        }
-        whileHover={quieto ? undefined : { scale: 1.08 }}
-        transition={{
-          y: bucle,
-          rotate: bucle,
-          scale: { type: "spring", stiffness: 300, damping: 18 },
-        }}
-      >
-        {children}
-      </motion.div>
-    </motion.div>
-  );
-}
+const item: Variants = {
+  oculto: { opacity: 0, y: 28 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } },
+};
 
 export default function Hero() {
-  const tarjetaRef = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
   const reducirMovimiento = useReducedMotion();
 
-  // 0 cuando la tarjeta está arriba del viewport, 1 cuando terminó de salir.
-  const { scrollYProgress } = useScroll({
-    target: tarjetaRef,
-    offset: ["start start", "end start"],
-  });
-  const pelotaY = useTransform(scrollYProgress, [0, 1], [0, -80]);
-  const pelotaRotate = useTransform(scrollYProgress, [0, 1], [0, -18]);
-  const paloY = useTransform(scrollYProgress, [0, 1], [0, -50]);
-  const paloRotate = useTransform(scrollYProgress, [0, 1], [0, 10]);
-  const quieto = Boolean(reducirMovimiento);
-  const glowY = useTransform(scrollYProgress, [0, 1], [0, 60]);
+  // 0 con el hero arriba del viewport, 1 cuando terminó de salir.
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const fotoY = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
+  const contenidoY = useTransform(scrollYProgress, [0, 1], [0, 120]);
+  const contenidoOpacidad = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
 
   return (
-    // pt extra: la pelota sobresale arriba y no debe chocar con la navbar (top-4 + h-14 = 72px).
-    <section className="px-4 pt-32 md:px-12 md:pt-36 lg:px-24">
+    // La navbar flotante (fixed top-4) queda encima de la foto, como en una portada.
+    <section className="px-2 pt-2 md:px-4 md:pt-4">
       <div
-        ref={tarjetaRef}
-        className="relative overflow-visible rounded-3xl bg-linear-to-br from-neutral-900 via-black to-red-950 shadow-xl"
+        ref={ref}
+        className="relative isolate flex min-h-[88vh] items-end overflow-hidden rounded-3xl border border-white/10 bg-surface"
       >
-        {/* Brillos del degradado: recortados a la tarjeta sin recortar la pelota */}
-        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl">
-          <motion.div
-            style={reducirMovimiento ? undefined : { y: glowY }}
-            className="absolute -top-24 -left-16 size-80 rounded-full bg-yellow-500/20 blur-3xl"
+        {/* Foto con parallax: más alta que el contenedor para que no se vea el borde al moverse */}
+        <motion.div
+          aria-hidden
+          style={reducirMovimiento ? undefined : { y: fotoY }}
+          className="absolute inset-x-0 -top-[10%] -z-10 h-[120%]"
+        >
+          <FotoConRespaldo
+            src="/fotos/hero-club.jpg"
+            alt=""
+            fill
+            preload
+            sizes="100vw"
+            className="object-cover"
           />
-          <div className="absolute -right-10 -bottom-24 size-72 rounded-full bg-red-600/25 blur-3xl" />
-          <div className="absolute inset-0 rounded-3xl ring-1 ring-white/10 ring-inset" />
-        </div>
+        </motion.div>
 
-        <div className="relative z-10 flex min-h-[55vh] flex-col items-start justify-center gap-6 px-6 pt-16 pb-28 md:px-14 md:pt-20 md:pb-40 lg:pb-52">
-          <h1 className="max-w-3xl text-4xl font-extrabold tracking-tight text-white md:text-6xl">
-            Vivimos el deporte en equipo
-          </h1>
-          <p className="max-w-2xl text-lg font-medium text-yellow-500 md:text-2xl">
-            Rugby y hockey en un mismo club
-          </p>
-          <a
-            href="#contacto"
-            className="rounded-2xl bg-red-600 px-6 py-3 font-semibold text-white transition-transform active:scale-95"
+        {/* Doble degradado + viñeta para que el texto se lea sobre cualquier foto */}
+        <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-obsidian via-obsidian/55 to-obsidian/10" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-r from-obsidian/85 via-obsidian/35 to-transparent" />
+        <div
+          aria-hidden
+          className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgb(9_9_11/0.65)_100%)]"
+        />
+
+        <MotionConfig reducedMotion="user">
+          <motion.div
+            style={reducirMovimiento ? undefined : { y: contenidoY, opacity: contenidoOpacidad }}
+            className="w-full"
           >
-            Asociate
-          </a>
-        </div>
+            <motion.div
+              variants={contenedor}
+              initial="oculto"
+              animate="visible"
+              className="flex max-w-5xl flex-col items-start gap-6 px-5 pt-32 pb-12 sm:px-10 md:pb-16 lg:px-16 lg:pb-20"
+            >
+              <motion.p
+                variants={item}
+                className="inline-flex items-center gap-3 rounded-full border border-white/15 bg-black/40 py-1.5 pr-4 pl-1.5 text-[11px] font-semibold tracking-[0.25em] text-neutral-200 backdrop-blur-md sm:text-xs"
+              >
+                {/* Franja del club */}
+                <span aria-hidden className="flex h-5 overflow-hidden rounded-full ring-1 ring-white/20">
+                  <span className="w-2.5 bg-black" />
+                  <span className="w-2.5 bg-crimson" />
+                  <span className="w-2.5 bg-gold" />
+                </span>
+                VILLA GENERAL BELGRANO · CÓRDOBA
+              </motion.p>
 
-        {/* Elementos superpuestos en diagonal: contenedores fijos, ilustraciones reemplazables */}
+              <motion.h1
+                variants={item}
+                className="font-display text-5xl leading-[0.95] font-black tracking-tight text-white uppercase sm:text-7xl lg:text-8xl"
+              >
+                Un mismo escudo.
+                <br />
+                <span className="bg-linear-to-r from-gold to-gold-bright bg-clip-text text-transparent">
+                  Dos pasiones.
+                </span>
+              </motion.h1>
 
-        {/* Pelota: margen superior derecho. En mobile -right-2 para no generar scroll horizontal */}
-        <div className="pointer-events-none absolute -top-8 -right-2 z-20 md:-right-6">
-          <Flotante
-            parallax={{ y: pelotaY, rotate: pelotaRotate }}
-            duracion={3.6}
-            amplitud={10}
-            angulo={6}
-            quieto={quieto}
-          >
-            <PelotaRugby className="size-20 drop-shadow-xl md:size-24 lg:size-36" />
-          </Flotante>
-        </div>
+              <motion.p variants={item} className="max-w-xl text-lg text-neutral-300 md:text-xl">
+                Rugby y Hockey en el corazón del Valle de Calamuchita. Formación, competencia y
+                tercer tiempo.
+              </motion.p>
 
-        {/*
-          Palo: margen inferior derecho. Entra en la tarjeta (alto - 40px):
-          mobile 72px, md 120px, lg 168px; el pb del contenido es mayor en cada caso
-          para que no pise el subtítulo en pantallas angostas.
-          En mobile right-2 para no generar scroll horizontal.
-        */}
-        <div className="pointer-events-none absolute right-2 -bottom-10 z-20 md:-right-4 lg:-right-6">
-          <Flotante
-            parallax={{ y: paloY, rotate: paloRotate }}
-            duracion={4.4}
-            amplitud={6}
-            angulo={4}
-            desfase={0.4}
-            origen="50% 85%"
-            quieto={quieto}
-          >
-            <PaloHockey className="h-28 w-auto drop-shadow-xl md:h-40 lg:h-52" />
-          </Flotante>
-        </div>
+              <motion.div variants={item} className="mt-2 flex flex-wrap gap-3">
+                <a
+                  href="#contacto"
+                  className="group inline-flex items-center gap-2 rounded-full bg-crimson px-7 py-3.5 font-bold text-white shadow-lg shadow-crimson/30 transition-all hover:bg-red-500 active:scale-95"
+                >
+                  Asociate ahora
+                  <ArrowRight
+                    size={18}
+                    aria-hidden
+                    className="transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
+                  />
+                </a>
+                <Link
+                  href="/socio"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-7 py-3.5 font-bold text-white backdrop-blur-md transition-all hover:border-gold/50 hover:bg-white/15 active:scale-95"
+                >
+                  <IdCard size={18} aria-hidden />
+                  Portal de Socios
+                </Link>
+              </motion.div>
+            </motion.div>
+          </motion.div>
+        </MotionConfig>
       </div>
     </section>
   );

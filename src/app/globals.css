@@ -3,8 +3,15 @@
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-barlow-condensed);
 
-  /* Carrusel de sponsors: la lista va duplicada, -50% = una copia completa */
+  --color-obsidian: #09090b;
+  --color-surface: #141417;
+  --color-gold: #eab308;
+  --color-gold-bright: #fde047;
+  --color-crimson: #dc2626;
+
+  /* Carrusel de sponsors */
   --animate-marquee: marquee 30s linear infinite;
   @keyframes marquee {
     from {
@@ -16,7 +23,16 @@
   }
 }
 
-/* Preloader ya visto en esta sesión: no se pinta (ver script en layout.tsx) */
+/* Utilidades 3D reutilizables */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+/* Preloader ya visto en esta sesión */
 html[data-preloader-visto] #preloader {
   display: none;
 }
