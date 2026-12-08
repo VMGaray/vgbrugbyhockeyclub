@@ -1,5 +1,8 @@
 import Image from "next/image";
 import Reveal from "@/components/Reveal";
+import { WHATSAPP_NUMERO } from "@/lib/club";
+
+const SPONSOR_URL = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent("¡Hola! Me interesa sumarme como sponsor del VGB Rugby y Hockey Club.")}`;
 
 type Sponsor = {
   nombre: string;
@@ -55,7 +58,7 @@ function Lista({ duplicada = false }: { duplicada?: boolean }) {
 
 export default function SponsorsMarquee() {
   return (
-    <section aria-labelledby="sponsors-titulo" className="pt-16 pb-4 md:pt-20">
+    <section id="sponsors" aria-labelledby="sponsors-titulo" className="scroll-mt-24 pt-16 pb-4 md:pt-20">
       <Reveal>
         <h2
           id="sponsors-titulo"
@@ -70,6 +73,17 @@ export default function SponsorsMarquee() {
           <Lista duplicada />
         </div>
       </div>
+      <p className="mt-6 px-4 text-center text-sm text-muted">
+        ¿Tu empresa quiere acompañar al club?{" "}
+        <a
+          href={SPONSOR_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-semibold text-gold underline decoration-gold/40 underline-offset-4 hover:text-gold-bright"
+        >
+          Sumate como sponsor
+        </a>
+      </p>
     </section>
   );
 }

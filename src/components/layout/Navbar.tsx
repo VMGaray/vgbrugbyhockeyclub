@@ -5,21 +5,40 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Menu, X } from "lucide-react";
 import Escudo from "@/components/Escudo";
+import { enlacesSecciones } from "@/lib/club";
 
-const links = [
-  { href: "#deportes", label: "Deportes" },
-  { href: "#faq", label: "Preguntas" },
-  { href: "#contacto", label: "Contacto" },
-];
+/** Desde este ancho se muestran los links en la barra (lg de Tailwind). */
+const ANCHO_DESKTOP = 1024;
+
+/** Sección visible en pantalla, para resaltar su link (scroll-spy). */
+function useSeccionActiva() {
+  const [activa, setActiva] = useState<string | null>(null);
+  useEffect(() => {
+    const secciones = enlacesSecciones
+      .map(({ href }) => document.querySelector<HTMLElement>(href))
+      .filter((el): el is HTMLElement => Boolean(el));
+    const obs = new IntersectionObserver(
+      (entradas) => {
+        for (const e of entradas) if (e.isIntersecting) setActiva(`#${e.target.id}`);
+      },
+      // Franja horizontal en el centro del viewport: una sola sección activa a la vez.
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    secciones.forEach((s) => obs.observe(s));
+    return () => obs.disconnect();
+  }, []);
+  return activa;
+}
 
 export default function Navbar() {
   const [abierto, setAbierto] = useState(false);
   const reducirMovimiento = useReducedMotion();
+  const activa = useSeccionActiva();
 
   useEffect(() => {
     if (!abierto) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setAbierto(false);
-    const onResize = () => window.innerWidth >= 768 && setAbierto(false);
+    const onResize = () => window.innerWidth >= ANCHO_DESKTOP && setAbierto(false);
     window.addEventListener("keydown", onKey);
     window.addEventListener("resize", onResize);
     return () => {
@@ -31,31 +50,35 @@ export default function Navbar() {
   const cerrar = () => setAbierto(false);
 
   return (
-    <header className="fixed top-4 left-1/2 z-40 w-[92%] max-w-5xl -translate-x-1/2">
+    <header className="fixed top-4 left-1/2 z-40 w-[94%] max-w-6xl -translate-x-1/2">
       <nav
         aria-label="Navegación principal"
-        className="flex h-14 items-center justify-between gap-4 rounded-full border border-white/10 bg-obsidian/75 pr-2 pl-3 text-white shadow-lg shadow-black/40 backdrop-blur-xl md:pl-4"
+        className="flex h-14 items-center justify-between gap-4 rounded-full border border-line bg-obsidian/75 pr-2 pl-3 text-ink shadow-lg shadow-black/40 backdrop-blur-xl md:pl-4"
       >
-        <Link href="/" onClick={cerrar} className="flex min-w-0 items-center gap-2">
+        <Link href="/" onClick={cerrar} className="flex min-w-0 items-center gap-2 rounded-full">
           <Escudo size={40} className="size-9 shrink-0 rounded-md md:size-10" />
           <span className="truncate font-display text-lg font-extrabold tracking-wider uppercase md:text-xl">
-            VGB Rugby y Hockey Club
+            <span className="xl:hidden">VGB Rugby & Hockey</span>
+            <span className="hidden xl:inline">VGB Rugby y Hockey Club</span>
           </span>
         </Link>
 
-        <div className="hidden items-center gap-1 md:flex">
-          {links.map(({ href, label }) => (
+        <div className="hidden items-center gap-0.5 lg:flex">
+          {enlacesSecciones.map(({ href, label }) => (
             <a
               key={href}
               href={href}
-              className="rounded-full px-4 py-2 text-sm font-medium text-neutral-300 transition-colors hover:text-gold"
+              aria-current={activa === href ? "location" : undefined}
+              className={`rounded-full px-3 py-2 text-sm font-medium transition-colors ${
+                activa === href ? "bg-white/10 text-gold" : "text-neutral-300 hover:text-gold"
+              }`}
             >
               {label}
             </a>
           ))}
           <Link
             href="/socio"
-            className="ml-2 rounded-full bg-gold px-5 py-2 text-sm font-bold text-black transition-all hover:bg-gold-bright hover:shadow-[0_0_24px_-4px_var(--color-gold)] active:scale-95"
+            className="ml-2 rounded-full bg-gold px-5 py-2 text-sm font-bold text-black transition-all hover:bg-gold-bright hover:shadow-glow-gold active:scale-95"
           >
             Ingresar
           </Link>
@@ -67,7 +90,7 @@ export default function Navbar() {
           aria-expanded={abierto}
           aria-controls="menu-mobile"
           aria-label={abierto ? "Cerrar menú" : "Abrir menú"}
-          className="flex size-10 shrink-0 items-center justify-center rounded-full text-white transition-colors active:bg-white/10 md:hidden"
+          className="flex size-10 shrink-0 items-center justify-center rounded-full text-ink transition-colors active:bg-white/10 lg:hidden"
         >
           {abierto ? <X size={22} aria-hidden /> : <Menu size={22} aria-hidden />}
         </button>
@@ -81,27 +104,30 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reducirMovimiento ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.98 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="absolute inset-x-0 top-full mt-2 origin-top rounded-3xl border border-white/10 bg-surface/95 p-2 shadow-lg shadow-black/40 backdrop-blur-xl md:hidden"
+            className="absolute inset-x-0 top-full mt-2 origin-top rounded-3xl border border-line bg-surface/95 p-2 shadow-lg shadow-black/40 backdrop-blur-xl lg:hidden"
           >
-            <ul className="flex flex-col">
-              {links.map(({ href, label }) => (
+            <ul className="grid grid-cols-2 gap-1">
+              {enlacesSecciones.map(({ href, label }) => (
                 <li key={href}>
                   <a
                     href={href}
                     onClick={cerrar}
-                    className="block rounded-2xl px-4 py-3 font-medium text-neutral-200 transition-colors hover:text-gold active:bg-white/5"
+                    aria-current={activa === href ? "location" : undefined}
+                    className={`block rounded-2xl px-4 py-3 font-medium active:bg-white/5 ${
+                      activa === href ? "text-gold" : "text-neutral-200"
+                    }`}
                   >
                     {label}
                   </a>
                 </li>
               ))}
-              <li className="mt-1">
+              <li className="col-span-2 mt-1">
                 <Link
                   href="/socio"
                   onClick={cerrar}
                   className="block rounded-2xl bg-gold px-4 py-3 text-center font-bold text-black transition-all hover:bg-gold-bright active:scale-95"
                 >
-                  Ingresar
+                  Ingresar al Portal de Socios
                 </Link>
               </li>
             </ul>

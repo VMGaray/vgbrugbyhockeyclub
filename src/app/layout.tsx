@@ -46,6 +46,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body className="min-h-full bg-obsidian text-white selection:bg-gold selection:text-black">
+        <a
+          href="#contenido"
+          className="sr-only z-[60] rounded-full bg-gold px-5 py-3 font-bold text-black focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+        >
+          Saltar al contenido
+        </a>
         <Preloader />
         <div className="min-h-screen w-full bg-obsidian">{children}</div>
         <Suspense fallback={null}>

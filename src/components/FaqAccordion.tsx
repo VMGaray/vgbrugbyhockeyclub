@@ -159,16 +159,17 @@ export default function FaqAccordion() {
     <section
       id="faq"
       aria-labelledby="faq-titulo"
-      // pb-28 en mobile: al llegar al final, la última pregunta queda por encima
-      // del botón flotante de WhatsApp (bottom-6 + 56px de alto).
-      className="scroll-mt-24 px-4 pt-16 pb-28 md:px-12 md:py-24 lg:px-24"
+      className="section-club"
     >
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_2fr] lg:gap-16">
+      <div className="container-club grid grid-cols-1 gap-10 lg:grid-cols-[1fr_2fr] lg:gap-16">
         <Reveal className="lg:sticky lg:top-28 lg:self-start">
-          <p className="mb-3 text-xs font-semibold tracking-[0.3em] text-gold uppercase">FAQ</p>
+          <p className="mb-3 flex items-center gap-3 text-xs font-semibold tracking-[0.3em] text-gold uppercase">
+            <span aria-hidden className="h-px w-8 bg-gold" />
+            FAQ
+          </p>
           <h2
             id="faq-titulo"
-            className="font-display text-3xl font-black text-white uppercase md:text-5xl"
+            className="font-display text-4xl leading-none font-black text-ink uppercase md:text-5xl"
           >
             Preguntas frecuentes
           </h2>

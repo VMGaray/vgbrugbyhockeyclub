@@ -12,6 +12,7 @@ import {
 import { MapPin, Navigation } from "lucide-react";
 import FotoConRespaldo from "@/components/FotoConRespaldo";
 import Reveal from "@/components/Reveal";
+import SectionHeader from "@/components/ui/SectionHeader";
 import { MAPS_URL, UBICACION_TEXTO } from "@/lib/club";
 
 /** Grados máximos de inclinación en cada eje. */
@@ -100,16 +101,9 @@ const tituloTarjeta = "font-display text-3xl font-black text-white uppercase md:
 
 export default function IdentidadBento() {
   return (
-    <section aria-labelledby="identidad-titulo" className="px-4 py-16 md:px-12 md:py-24 lg:px-24">
-      <Reveal>
-        <p className="mb-3 text-xs font-semibold tracking-[0.3em] text-gold uppercase">Identidad</p>
-        <h2
-          id="identidad-titulo"
-          className="mb-10 font-display text-3xl font-black text-white uppercase md:text-5xl"
-        >
-          Nuestra piel, nuestra casa
-        </h2>
-      </Reveal>
+    <section aria-labelledby="identidad-titulo" className="section-club">
+      <div className="container-club">
+      <SectionHeader id="identidad-titulo" eyebrow="Identidad" titulo="Nuestra piel, nuestra casa" />
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 lg:grid-rows-2">
         <Reveal className="h-full md:col-span-2 lg:row-span-2">
@@ -128,7 +122,7 @@ export default function IdentidadBento() {
               href={MAPS_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-5 inline-flex w-fit items-center gap-2 rounded-full bg-gold px-5 py-2.5 text-sm font-bold text-black transition-all hover:bg-gold-bright hover:shadow-[0_0_24px_-4px_var(--color-gold)] active:scale-95"
+              className="mt-5 inline-flex w-fit items-center gap-2 rounded-full bg-gold px-5 py-2.5 text-sm font-bold text-black transition-all hover:bg-gold-bright hover:shadow-glow-gold active:scale-95"
             >
               <Navigation size={16} aria-hidden />
               Cómo llegar
@@ -159,6 +153,7 @@ export default function IdentidadBento() {
             <h3 className={tituloTarjeta}>Identidad VGBRHC</h3>
           </TarjetaTilt>
         </Reveal>
+      </div>
       </div>
     </section>
   );
