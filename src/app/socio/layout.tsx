@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowLeft, LayoutDashboard, LogOut } from "lucide-react";
 import Escudo from "@/components/Escudo";
+import AvisoDemo from "@/components/AvisoDemo";
 import FondoClub from "@/components/FondoClub";
 import SocioNav from "@/components/socio/SocioNav";
 import { Campanita } from "@/components/socio/Avisos";
@@ -41,6 +42,7 @@ export default function SocioLayout({ children }: LayoutProps<"/socio">) {
           </Suspense>
         </header>
         {/* pb-32: el dock flotante de mobile no tapa el último contenido */}
+        <AvisoDemo className="mb-6" />
         <main id="contenido" tabIndex={-1} className="pb-32 outline-none md:pb-20">
           {children}
         </main>

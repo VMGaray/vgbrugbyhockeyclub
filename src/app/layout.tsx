@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Geist, Geist_Mono } from "next/font/google";
 import Preloader from "@/components/Preloader";
 import { PRELOADER_KEY } from "@/lib/preloader";
-import { DESCRIPCION_SITIO, NOMBRE_CORTO, NOMBRE_SITIO, URL_SITIO } from "@/lib/sitio";
+import { DESCRIPCION_SITIO, MODO_DEMO, NOMBRE_CORTO, NOMBRE_SITIO, URL_SITIO } from "@/lib/sitio";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -63,6 +63,8 @@ export const metadata: Metadata = {
   appleWebApp: { title: NOMBRE_CORTO, statusBarStyle: "black-translucent" },
   // Que el celular no convierta números sueltos (DNI, montos) en links de llamada.
   formatDetection: { telephone: false },
+  // Demo publicada: se puede compartir el link, pero que no aparezca en Google.
+  ...(MODO_DEMO && { robots: { index: false, follow: false } }),
 };
 
 export const viewport: Viewport = {
