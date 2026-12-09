@@ -46,7 +46,7 @@ export default function StatCard({
         )}
       </div>
       <div className="min-w-0">
-        <h3 className="text-sm font-medium text-neutral-400">{title}</h3>
+        <p className="text-sm font-medium text-neutral-400">{title}</p>
         <p className="font-display text-3xl font-black tracking-tight text-white">{value}</p>
         {detalle && <p className="mt-0.5 text-xs text-muted">{detalle}</p>}
       </div>

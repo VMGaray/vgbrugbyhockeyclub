@@ -9,7 +9,7 @@ import { cerrarSesion } from "@/lib/auth/acciones";
 import { obtenerSesion } from "@/lib/auth/sesion";
 
 export const metadata: Metadata = {
-  title: "Portal del Socio — VGB Rugby y Hockey Club",
+  title: { default: "Portal del Socio", template: "%s · Portal del Socio" },
   robots: { index: false },
 };
 
@@ -25,7 +25,7 @@ export default function SocioLayout({ children }: LayoutProps<"/socio">) {
       <div className="mx-auto max-w-6xl px-4 md:px-8">
         <header className="flex flex-wrap items-center justify-between gap-4 py-5">
           <Link href="/socio" className="flex min-w-0 items-center gap-3">
-            <Escudo size={36} className="size-9 shrink-0" />
+            <Escudo preload size={36} className="size-9 shrink-0" />
             <span className="min-w-0">
               <span className="block text-[11px] font-semibold tracking-widest text-gold uppercase">Club OS</span>
               <span className="block truncate font-display text-xl leading-tight font-black text-ink uppercase">Portal del Socio</span>

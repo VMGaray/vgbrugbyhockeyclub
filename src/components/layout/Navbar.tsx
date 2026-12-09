@@ -56,7 +56,7 @@ export default function Navbar() {
         className="flex h-14 items-center justify-between gap-4 rounded-full border border-line bg-obsidian/75 pr-2 pl-3 text-ink shadow-lg shadow-black/40 backdrop-blur-xl md:pl-4"
       >
         <Link href="/" onClick={cerrar} className="flex min-w-0 items-center gap-2 rounded-full">
-          <Escudo size={40} className="size-9 shrink-0 rounded-md md:size-10" />
+          <Escudo preload size={40} className="size-9 shrink-0 rounded-md md:size-10" />
           <span className="truncate font-display text-lg font-extrabold tracking-wider uppercase md:text-xl">
             <span className="xl:hidden">VGB Rugby & Hockey</span>
             <span className="hidden xl:inline">VGB Rugby y Hockey Club</span>

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Banknote, CalendarClock, Clock, Receipt } from "lucide-react";
 import { AvisoCuota, TituloPortal, TituloSeccion } from "@/components/socio/Bloques";
@@ -10,6 +11,8 @@ import { repo } from "@/lib/datos/repositorio";
 import { hoyISO } from "@/lib/datos/fechas";
 import { cuandoRelativo, situacionCuota } from "@/lib/datos/cuota";
 import { fechaCorta, formatearPesos } from "@/lib/formato";
+
+export const metadata: Metadata = { title: "Mi cuota" };
 
 export default function CuotaPage() {
   return (

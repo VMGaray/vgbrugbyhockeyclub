@@ -12,6 +12,8 @@ import {
   enlacesSecciones,
 } from "@/lib/club";
 
+// py-2: cada link mide ~36px de alto, cómodo para tocar en el celular.
+const enlaceFooter = "inline-block py-2 text-muted transition-colors hover:text-gold";
 const tituloFooter = "mb-5 font-display text-xl tracking-wider text-gold uppercase";
 const botonOscuro =
   "inline-flex items-center gap-3 rounded-full border border-line bg-white/5 px-5 py-3 text-sm font-semibold text-ink transition-all hover:border-gold/50 hover:text-gold active:scale-95";
@@ -30,21 +32,21 @@ export default function Footer() {
 
           <nav aria-label="Secciones">
             <h2 className={tituloFooter}>El club</h2>
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-1">
+            <ul className="grid grid-cols-2 gap-x-4 text-sm sm:grid-cols-1">
               {enlacesSecciones.map(({ href, label }) => (
                 <li key={href}>
-                  <a href={href} className="text-muted transition-colors hover:text-gold">
+                  <a href={href} className={enlaceFooter}>
                     {label}
                   </a>
                 </li>
               ))}
               <li>
-                <a href="#faq" className="text-muted transition-colors hover:text-gold">
+                <a href="#faq" className={enlaceFooter}>
                   Preguntas frecuentes
                 </a>
               </li>
               <li>
-                <Link href="/socio" className="text-muted transition-colors hover:text-gold">
+                <Link href="/socio" className={enlaceFooter}>
                   Portal de Socios
                 </Link>
               </li>

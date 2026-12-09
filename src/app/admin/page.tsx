@@ -112,7 +112,7 @@ async function Contenido() {
               <h2 id="reservas-titulo" className="font-display text-2xl font-black tracking-wide text-ink uppercase">
                 Próximas reservas
               </h2>
-              <Link href="/admin/quincho" className="inline-flex items-center gap-1 text-sm font-semibold text-gold hover:text-gold-bright">
+              <Link href="/admin/quincho" className="-my-2 inline-flex items-center gap-1 rounded-full px-2 py-2 text-sm font-semibold text-gold hover:text-gold-bright">
                 Ver todas <ArrowRight size={14} aria-hidden />
               </Link>
             </div>

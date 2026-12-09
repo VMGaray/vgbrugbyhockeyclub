@@ -13,7 +13,8 @@ export type Variante = keyof typeof variantes;
 
 export const estiloBoton = (variante: Variante = "secundario", chico = false) =>
   `inline-flex items-center justify-center gap-2 rounded-full transition-all disabled:pointer-events-none disabled:opacity-50 motion-safe:active:scale-95 ${
-    chico ? "px-3 py-1.5 text-xs" : "px-4 py-2.5 text-sm"
+    // pointer-coarse (pantallas táctiles): al menos 40px de alto para tocar cómodo con el dedo.
+    chico ? "px-3 py-1.5 text-xs pointer-coarse:min-h-10 pointer-coarse:min-w-10 pointer-coarse:px-4" : "px-4 py-2.5 text-sm"
   } ${variantes[variante]}`;
 
 type BotonAccionProps = {

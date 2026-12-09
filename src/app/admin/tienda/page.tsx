@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Encabezado, { Esqueleto } from "@/components/admin/Encabezado";
 import GestorTienda from "@/components/admin/GestorTienda";
 import { exigirAdminPagina } from "@/lib/auth/sesion";
 import { repo } from "@/lib/datos/repositorio";
+
+export const metadata: Metadata = { title: "Tienda" };
 
 export default function TiendaAdminPage() {
   return (

@@ -6,8 +6,11 @@ import Escudo from "@/components/Escudo";
 // Clave de sessionStorage: el script inline de layout.tsx usa la misma.
 import { PRELOADER_KEY } from "@/lib/preloader";
 
-/** Entrada 0.8s + pausa visible; recién a los 2.2s empieza la salida (0.6s). */
-const DURACION_MS = 2200;
+/**
+ * Entrada 0.8s + pausa corta; a los 1.5s empieza la salida (0.6s).
+ * Antes eran 2.2s: en celulares con datos móviles tapaba la web más de lo necesario.
+ */
+const DURACION_MS = 1500;
 
 export default function Preloader() {
   const [visible, setVisible] = useState(true);
@@ -60,7 +63,7 @@ export default function Preloader() {
               animate={{ y: 0, opacity: 1 }}
               transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
             >
-              <Escudo size={160} className="size-36 md:size-40" />
+              <Escudo preload size={160} className="size-36 md:size-40" />
             </motion.div>
           </div>
         </motion.div>
