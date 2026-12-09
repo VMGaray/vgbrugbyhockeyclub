@@ -185,3 +185,39 @@ export type Integrante = {
   /** Puesto en la cancha (p. ej. "Apertura", "Arquera"). */
   puesto?: string;
 };
+
+/* ───────────── Avisos para socios ───────────── */
+
+/** De qué trata el aviso: define el ícono y el color en el portal. */
+export type TipoAviso = "comunicado" | "cuota" | "pago" | "quincho" | "tienda" | "mencion" | "apto";
+
+/** A quién le llega un aviso. */
+export type DestinoAviso =
+  | { tipo: "todos" }
+  | { tipo: "deporte"; deporte: "Rugby" | "Hockey" }
+  | { tipo: "socio"; socioId: string; socioNombre: string };
+
+/**
+ * Aviso del portal (la "campanita"). Los comunicados los escribe la comisión; el resto
+ * los genera el sistema (reserva confirmada, pedido listo, nueva mención…).
+ * Hoy solo se ven dentro del portal: no se manda email ni notificación al celular.
+ */
+export type Aviso = {
+  id: string;
+  tipo: TipoAviso;
+  titulo: string;
+  mensaje: string;
+  /** Fecha y hora ISO completa (p. ej. "2026-12-09T15:30:00.000Z"): ordena la lista. */
+  fecha: string;
+  destino: DestinoAviso;
+  /** Ruta interna (p. ej. "/socio/quincho") o link externo con https. */
+  enlace?: string;
+  /** Se destaca en el inicio del portal hasta que el socio lo lee. */
+  importante?: boolean;
+};
+
+/** Aviso tal como lo ve un socio: con su estado de lectura. */
+export type AvisoSocio = Aviso & { leido: boolean };
+
+/** Comunicado visto desde el panel: a cuántos les llegó y cuántos lo leyeron. */
+export type ComunicadoAdmin = Aviso & { destinatarios: number; leidos: number };

@@ -16,6 +16,7 @@
 | `/socio/cuota` | Estado y vencimiento, cómo pagar, **informar un pago** (queda en revisión), historial de pagos |
 | `/socio/quincho` | Calendario con la disponibilidad real de cada turno, pedido de reserva, mis reservas (cancelar) |
 | `/socio/tienda` | Catálogo con filtros, talles, carrito (se guarda en el navegador) y pedido. Sin pago online: se paga al retirar |
+| `/socio/avisos` | Todos los avisos, filtro "Sin leer", marcar uno o todos como leídos. La **campanita** del encabezado muestra el contador y los últimos 6 |
 | `/socio/perfil` | Carnet con QR, datos personales, editar email/teléfono, apto médico, menciones y premios |
 
 ## Cómo se conecta con el panel admin
@@ -27,10 +28,17 @@ Todo usa la misma capa de datos (`src/lib/datos/repositorio.ts`):
 - **Pedido de la tienda** → `/admin/tienda` (Recibido → Listo para retirar → Entregado). El catálogo también se edita ahí.
 - **Menciones y premios** → se cargan en `/admin/menciones` y cada socio ve las suyas en su perfil.
 
+## Avisos (campanita)
+
+- **Comunicados**: la comisión los manda desde `/admin/avisos` a todos, a Rugby, a Hockey o a un socio. Si se marca *Importante*, se destaca arriba del inicio del portal hasta que el socio lo lee. En el panel se ve cuántos lo leyeron.
+- **Automáticos** (no hay que escribirlos): cuota por vencer (10 días antes) o vencida, pago acreditado o rechazado, reserva del quincho confirmada o rechazada, pedido listo o cancelado, nueva mención y apto médico por vencer o vencido.
+- La campanita consulta cada 60 segundos si hay avisos nuevos (solo con la pestaña a la vista).
+- Por ahora no se manda email ni notificación al celular: se ven solo dentro del portal. Las reglas están en `src/lib/datos/avisos.ts`.
+
 ## Datos provisorios para reemplazar
 
 - `src/lib/club.ts`: `CUOTA_MENSUAL` (valor de la cuota) y `DATOS_TRANSFERENCIA` (alias/CBU; vacío = "pedilo en la secretaría").
-- `src/lib/datos/semilla.ts`: productos y precios de la tienda, menciones y pagos de ejemplo.
+- `src/lib/datos/semilla.ts`: productos y precios de la tienda, menciones, pagos y avisos de ejemplo (la cena de fin de año, el cambio de horario, etc.).
 
 ## Capturas
 

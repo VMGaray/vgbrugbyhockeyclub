@@ -10,10 +10,15 @@
  * El resto de la app (panel, home, portal del socio) no cambia. Detalle en docs/panel-admin.md.
  */
 import { CUOTA_MENSUAL } from "@/lib/club";
+import { fechaCorta } from "@/lib/formato";
 import { crearSemilla, type BaseDeDatos } from "./semilla";
 import { hoyISO, sumarMeses } from "./fechas";
 import { ROLES_PLANTEL } from "./tipos";
+import { avisosAutomaticos, llegaA } from "./avisos";
 import type {
+  Aviso,
+  AvisoSocio,
+  ComunicadoAdmin,
   CategoriaItem,
   DeporteItem,
   EstadoCuota,
@@ -101,6 +106,17 @@ export interface RepositorioClub {
   listarPedidos(socioId?: string): Promise<Pedido[]>;
   crearPedido(p: SinId<Pedido>): Promise<void>;
   cambiarEstadoPedido(id: string, estado: EstadoPedido): Promise<void>;
+
+  // Avisos (campanita del portal)
+  /** Avisos que le llegan a un socio (guardados + automáticos de cuota y apto), del más nuevo al más viejo. */
+  listarAvisos(socioId: string): Promise<AvisoSocio[]>;
+  /** Guarda un aviso nuevo (comunicado de la comisión o aviso del sistema). */
+  publicarAviso(a: SinId<Aviso>): Promise<void>;
+  /** Sin ids marca como leídos todos los avisos del socio. */
+  marcarAvisosLeidos(socioId: string, ids?: string[]): Promise<void>;
+  /** Comunicados enviados por la comisión, con cuántos socios los leyeron. */
+  listarComunicados(): Promise<ComunicadoAdmin[]>;
+  borrarAviso(id: string): Promise<void>;
 }
 
 export function estadoCuota(venceEl: string, hoy = hoyISO()): EstadoCuota {
@@ -137,8 +153,8 @@ function quitar<T extends { id: string }>(lista: T[], id: string) {
  * no borre los datos cada vez que se edita un archivo.
  */
 // La clave lleva versión: si cambia la forma de la base, un `next dev` abierto arranca de cero.
-const global = globalThis as typeof globalThis & { __vgbDBv3?: BaseDeDatos };
-const db = (): BaseDeDatos => (global.__vgbDBv3 ??= crearSemilla());
+const global = globalThis as typeof globalThis & { __vgbDBv4?: BaseDeDatos };
+const db = (): BaseDeDatos => (global.__vgbDBv4 ??= crearSemilla());
 /** Copia profunda: quien lee no puede modificar la "base" por accidente. */
 const copia = <T,>(v: T): T => structuredClone(v);
 
@@ -174,6 +190,15 @@ const repoMemoria: RepositorioClub = {
       medio: opciones.medio ?? "Efectivo",
       cubreHasta: u.cuotaVenceEl,
     });
+    db().avisos.push({
+      id: nuevoId("av"),
+      tipo: "pago",
+      titulo: "Pago acreditado",
+      mensaje: `Registramos tu pago de ${meses === 1 ? "1 mes" : `${meses} meses`}. Tu cuota ahora vence el ${fechaCorta(u.cuotaVenceEl)}.`,
+      fecha: new Date().toISOString(),
+      destino: { tipo: "socio", socioId, socioNombre: u.nombre },
+      enlace: "/socio/cuota",
+    });
   },
   async listarPagos(socioId) {
     return copia(db().pagos.filter((p) => p.socioId === socioId)).sort((a, b) => b.fecha.localeCompare(a.fecha));
@@ -191,7 +216,18 @@ const repoMemoria: RepositorioClub = {
     quitar(db().pagosPendientes, pagoId);
   },
   async rechazarPago(pagoId) {
+    const pago = db().pagosPendientes.find((p) => p.id === pagoId);
+    if (!pago) return;
     quitar(db().pagosPendientes, pagoId);
+    db().avisos.push({
+      id: nuevoId("av"),
+      tipo: "pago",
+      titulo: "No pudimos validar tu pago",
+      mensaje: `El pago que informaste el ${fechaCorta(pago.fecha)} no se acreditó. Revisá el comprobante o acercate a la secretaría.`,
+      fecha: new Date().toISOString(),
+      destino: { tipo: "socio", socioId: pago.socioId, socioNombre: pago.socioNombre },
+      enlace: "/socio/cuota",
+    });
   },
   async actualizarContacto(socioId, { email, telefono }) {
     const u = db().usuarios.find((x) => x.id === socioId);
@@ -326,6 +362,42 @@ const repoMemoria: RepositorioClub = {
   async cambiarEstadoPedido(id, estado) {
     const p = db().pedidos.find((x) => x.id === id);
     if (p) p.estado = estado;
+  },
+
+  async listarAvisos(socioId) {
+    const u = db().usuarios.find((x) => x.id === socioId);
+    if (!u) return [];
+    const socio = resumir(u);
+    const leidos = new Set(db().avisosLeidos[socioId] ?? []);
+    return [...db().avisos.filter((a) => llegaA(a.destino, socio)), ...avisosAutomaticos(socio, hoyISO())]
+      .map((a) => ({ ...copia(a), leido: leidos.has(a.id) }))
+      .sort((a, b) => Date.parse(b.fecha) - Date.parse(a.fecha));
+  },
+  async publicarAviso(a) {
+    upsert(db().avisos, a, undefined, "av");
+  },
+  async marcarAvisosLeidos(socioId, ids) {
+    const todos = ids ?? (await this.listarAvisos(socioId)).map((a) => a.id);
+    const leidos = new Set(db().avisosLeidos[socioId] ?? []);
+    for (const id of todos) leidos.add(id);
+    db().avisosLeidos[socioId] = [...leidos];
+  },
+  async listarComunicados() {
+    const socios = db().usuarios.filter((u) => u.rol === "socio").map(resumir);
+    return db()
+      .avisos.filter((a) => a.tipo === "comunicado")
+      .map((a) => {
+        const reciben = socios.filter((s) => llegaA(a.destino, s));
+        return {
+          ...copia(a),
+          destinatarios: reciben.length,
+          leidos: reciben.filter((s) => db().avisosLeidos[s.id]?.includes(a.id)).length,
+        };
+      })
+      .sort((a, b) => Date.parse(b.fecha) - Date.parse(a.fecha));
+  },
+  async borrarAviso(id) {
+    quitar(db().avisos, id);
   },
 };
 

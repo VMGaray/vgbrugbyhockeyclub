@@ -7,6 +7,7 @@ import { CREDENCIALES_DEMO } from "./demo";
 import { fotosSemilla, plantelSemilla } from "./semilla-galeria";
 import { hoyISO, sumarDias, sumarMeses } from "./fechas";
 import type {
+  Aviso,
   DeporteItem,
   FotoGaleria,
   Integrante,
@@ -37,6 +38,9 @@ export type BaseDeDatos = {
   pedidos: Pedido[];
   fotos: FotoGaleria[];
   plantel: Integrante[];
+  avisos: Aviso[];
+  /** Ids de avisos leídos por cada socio (clave: id del socio). */
+  avisosLeidos: Record<string, string[]>;
 };
 
 /**
@@ -129,8 +133,76 @@ export function crearSemilla(): BaseDeDatos {
     cuotaVenceEl: sumarDias(hoy, 60),
   };
 
+  // Fecha-hora de hace X horas (los avisos de ejemplo quedan "frescos" al arrancar).
+  const haceHoras = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
+
+  const avisos: Aviso[] = [
+    {
+      id: "av1",
+      tipo: "comunicado",
+      titulo: "Cena de fin de año del club",
+      mensaje: "Sábado 20 de diciembre a las 21 hs en el quincho. Tarjetas en la secretaría hasta el miércoles 17. ¡Los esperamos con las familias!",
+      fecha: haceHoras(3),
+      destino: { tipo: "todos" },
+      importante: true,
+    },
+    {
+      id: "av2",
+      tipo: "comunicado",
+      titulo: "Hockey: cambia el horario del jueves",
+      mensaje: "Por el calor, esta semana Primera y Sexta entrenan el jueves de 19:30 a 21 hs. Traer agua y protector solar.",
+      fecha: haceHoras(26),
+      destino: { tipo: "deporte", deporte: "Hockey" },
+    },
+    {
+      id: "av3",
+      tipo: "comunicado",
+      titulo: "Rugby: convocados para el sábado",
+      mensaje: "La lista de Superior para el partido del sábado ya está en el grupo. Presentación 13 hs en el club.",
+      fecha: haceHoras(30),
+      destino: { tipo: "deporte", deporte: "Rugby" },
+    },
+    {
+      id: "av4",
+      tipo: "mencion",
+      titulo: "¡Nueva distinción: Mejor jugadora de Primera!",
+      mensaje: "La comisión sumó un premio a tu perfil. ¡Felicitaciones!",
+      fecha: haceHoras(24 * 10),
+      destino: { tipo: "socio", socioId: "u1", socioNombre: "Sofía Martínez" },
+      enlace: "/socio/perfil#menciones",
+    },
+    {
+      id: "av5",
+      tipo: "tienda",
+      titulo: "Tu pedido está listo para retirar",
+      mensaje: "Medias oficiales (x2). Pasá por la secretaría de lunes a viernes de 18 a 21 hs.",
+      fecha: haceHoras(24 * 18),
+      destino: { tipo: "socio", socioId: "u1", socioNombre: "Sofía Martínez" },
+      enlace: "/socio/tienda",
+    },
+    {
+      id: "av6",
+      tipo: "comunicado",
+      titulo: "Asamblea anual de socios",
+      mensaje: "Se aprobó la memoria y el balance. El acta está disponible en la secretaría para quien quiera consultarla.",
+      fecha: haceHoras(24 * 15),
+      destino: { tipo: "todos" },
+    },
+    {
+      id: "av7",
+      tipo: "quincho",
+      titulo: "Reserva del quincho confirmada",
+      mensaje: "Te esperamos el día reservado (turno Noche). Recordá dejar el quincho limpio al terminar.",
+      fecha: haceHoras(48),
+      destino: { tipo: "socio", socioId: "u6", socioNombre: "Mateo Fernández" },
+      enlace: "/socio/quincho",
+    },
+  ];
+
   let cat = 0;
   return {
+    avisos,
+    avisosLeidos: { u1: ["av4", "av5", "av6"], u2: ["av1", "av6"], u3: ["av6"], u6: ["av1", "av3", "av6", "av7"], u9: ["av1", "av2"] },
     usuarios: [admin, ...socios],
     novedades: novedades.map((n, i) => ({ ...n, id: `n${i + 1}` })),
     fixture: fixture.map((p, i) => ({ ...p, id: `p${i + 1}` })),
