@@ -4,12 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import {
+  Award,
   CalendarCheck,
   Clock,
   ExternalLink,
   Handshake,
   LayoutDashboard,
   Newspaper,
+  ShoppingBag,
   Trophy,
   Users,
   type LucideIcon,
@@ -23,6 +25,8 @@ export const seccionesAdmin: { href: string; label: string; icon: LucideIcon }[]
   { href: "/admin/fixture", label: "Fixture", icon: Trophy },
   { href: "/admin/horarios", label: "Horarios", icon: Clock },
   { href: "/admin/quincho", label: "Quincho", icon: CalendarCheck },
+  { href: "/admin/tienda", label: "Tienda", icon: ShoppingBag },
+  { href: "/admin/menciones", label: "Menciones", icon: Award },
   { href: "/admin/sponsors", label: "Sponsors", icon: Handshake },
 ];
 

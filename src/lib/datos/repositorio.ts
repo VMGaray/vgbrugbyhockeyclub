@@ -9,15 +9,22 @@
  * escribí otro objeto que cumpla `RepositorioClub` y asignalo a `repo` al final del archivo.
  * El resto de la app (panel, home, portal del socio) no cambia. Detalle en docs/panel-admin.md.
  */
+import { CUOTA_MENSUAL } from "@/lib/club";
 import { crearSemilla, type BaseDeDatos } from "./semilla";
 import { hoyISO, sumarMeses } from "./fechas";
 import type {
   CategoriaItem,
   DeporteItem,
   EstadoCuota,
+  EstadoPedido,
   EstadoReserva,
+  MedioPago,
+  Mencion,
   NovedadItem,
+  Pago,
   PagoPendiente,
+  Pedido,
+  Producto,
   PartidoItem,
   ReservaQuincho,
   SocioResumen,
@@ -32,8 +39,15 @@ export interface RepositorioClub {
   buscarUsuarioPorEmail(email: string): Promise<Usuario | undefined>;
   obtenerUsuario(id: string): Promise<SocioResumen | undefined>;
   listarSocios(): Promise<SocioResumen[]>;
-  registrarPago(socioId: string, meses: number): Promise<void>;
-  listarPagosPendientes(): Promise<PagoPendiente[]>;
+  /** Acredita meses de cuota y lo guarda en el historial. Sin monto, se calcula con CUOTA_MENSUAL. */
+  registrarPago(socioId: string, meses: number, opciones?: { monto?: number; medio?: MedioPago }): Promise<void>;
+  /** Historial de pagos acreditados de un socio, del más nuevo al más viejo. */
+  listarPagos(socioId: string): Promise<Pago[]>;
+  /** El socio avisa que pagó; queda pendiente hasta que un admin lo aprueba. */
+  informarPago(p: SinId<PagoPendiente>): Promise<void>;
+  /** Sin socioId devuelve los de todos los socios. */
+  listarPagosPendientes(socioId?: string): Promise<PagoPendiente[]>;
+  actualizarContacto(socioId: string, datos: { email: string; telefono?: string }): Promise<void>;
   aprobarPago(pagoId: string): Promise<void>;
   rechazarPago(pagoId: string): Promise<void>;
 
@@ -55,10 +69,24 @@ export interface RepositorioClub {
   borrarSponsor(id: string): Promise<void>;
 
   // Quincho
-  listarReservas(): Promise<ReservaQuincho[]>;
+  /** Sin socioId devuelve todas (el admin). El socio ve las suyas y, aparte, la ocupación. */
+  listarReservas(socioId?: string): Promise<ReservaQuincho[]>;
   crearReserva(r: SinId<ReservaQuincho>): Promise<void>;
   cambiarEstadoReserva(id: string, estado: EstadoReserva): Promise<void>;
   borrarReserva(id: string): Promise<void>;
+
+  // Menciones y premios
+  listarMenciones(socioId?: string): Promise<Mencion[]>;
+  guardarMencion(m: SinId<Mencion>, id?: string): Promise<void>;
+  borrarMencion(id: string): Promise<void>;
+
+  // Tienda
+  listarProductos(): Promise<Producto[]>;
+  guardarProducto(p: SinId<Producto>, id?: string): Promise<void>;
+  borrarProducto(id: string): Promise<void>;
+  listarPedidos(socioId?: string): Promise<Pedido[]>;
+  crearPedido(p: SinId<Pedido>): Promise<void>;
+  cambiarEstadoPedido(id: string, estado: EstadoPedido): Promise<void>;
 }
 
 export function estadoCuota(venceEl: string, hoy = hoyISO()): EstadoCuota {
@@ -94,8 +122,9 @@ function quitar<T extends { id: string }>(lista: T[], id: string) {
  * Se guarda en globalThis para que la recarga en caliente de `next dev`
  * no borre los datos cada vez que se edita un archivo.
  */
-const global = globalThis as typeof globalThis & { __vgbDB?: BaseDeDatos };
-const db = (): BaseDeDatos => (global.__vgbDB ??= crearSemilla());
+// La clave lleva versión: si cambia la forma de la base, un `next dev` abierto arranca de cero.
+const global = globalThis as typeof globalThis & { __vgbDBv2?: BaseDeDatos };
+const db = (): BaseDeDatos => (global.__vgbDBv2 ??= crearSemilla());
 /** Copia profunda: quien lee no puede modificar la "base" por accidente. */
 const copia = <T,>(v: T): T => structuredClone(v);
 
@@ -114,7 +143,7 @@ const repoMemoria: RepositorioClub = {
       .map(resumir)
       .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
   },
-  async registrarPago(socioId, meses) {
+  async registrarPago(socioId, meses, opciones = {}) {
     const u = db().usuarios.find((x) => x.id === socioId);
     if (!u) throw new Error("Socio inexistente.");
     const hoy = hoyISO();
@@ -122,18 +151,41 @@ const repoMemoria: RepositorioClub = {
     const desde = u.cuotaVenceEl >= hoy ? u.cuotaVenceEl : hoy;
     u.cuotaVenceEl = sumarMeses(desde, meses);
     u.ultimoPago = hoy;
+    db().pagos.push({
+      id: nuevoId("pg"),
+      socioId,
+      fecha: hoy,
+      meses,
+      monto: opciones.monto ?? meses * CUOTA_MENSUAL,
+      medio: opciones.medio ?? "Efectivo",
+      cubreHasta: u.cuotaVenceEl,
+    });
   },
-  async listarPagosPendientes() {
-    return copia(db().pagosPendientes);
+  async listarPagos(socioId) {
+    return copia(db().pagos.filter((p) => p.socioId === socioId)).sort((a, b) => b.fecha.localeCompare(a.fecha));
+  },
+  async informarPago(p) {
+    upsert(db().pagosPendientes, p, undefined, "pp");
+  },
+  async listarPagosPendientes(socioId) {
+    return copia(db().pagosPendientes.filter((p) => !socioId || p.socioId === socioId));
   },
   async aprobarPago(pagoId) {
     const pago = db().pagosPendientes.find((p) => p.id === pagoId);
     if (!pago) return;
-    await this.registrarPago(pago.socioId, pago.meses);
+    await this.registrarPago(pago.socioId, pago.meses, { monto: pago.monto, medio: pago.medio ?? "Transferencia" });
     quitar(db().pagosPendientes, pagoId);
   },
   async rechazarPago(pagoId) {
     quitar(db().pagosPendientes, pagoId);
+  },
+  async actualizarContacto(socioId, { email, telefono }) {
+    const u = db().usuarios.find((x) => x.id === socioId);
+    if (!u) throw new Error("Socio inexistente.");
+    const otro = db().usuarios.find((x) => x.id !== socioId && x.email.toLowerCase() === email.toLowerCase());
+    if (otro) throw new Error("Ese email ya lo usa otro socio.");
+    u.email = email;
+    u.telefono = telefono;
   },
 
   async listarNovedades() {
@@ -187,8 +239,8 @@ const repoMemoria: RepositorioClub = {
     quitar(db().sponsors, id);
   },
 
-  async listarReservas() {
-    return copia(db().reservas).sort((a, b) => a.fecha.localeCompare(b.fecha));
+  async listarReservas(socioId) {
+    return copia(db().reservas.filter((r) => !socioId || r.socioId === socioId)).sort((a, b) => a.fecha.localeCompare(b.fecha));
   },
   async crearReserva(r) {
     upsert(db().reservas, r, undefined, "r");
@@ -206,6 +258,36 @@ const repoMemoria: RepositorioClub = {
   },
   async borrarReserva(id) {
     quitar(db().reservas, id);
+  },
+
+  async listarMenciones(socioId) {
+    return copia(db().menciones.filter((m) => !socioId || m.socioId === socioId)).sort((a, b) => b.fecha.localeCompare(a.fecha));
+  },
+  async guardarMencion(m, id) {
+    upsert(db().menciones, m, id, "m");
+  },
+  async borrarMencion(id) {
+    quitar(db().menciones, id);
+  },
+
+  async listarProductos() {
+    return copia(db().productos);
+  },
+  async guardarProducto(p, id) {
+    upsert(db().productos, p, id, "prod");
+  },
+  async borrarProducto(id) {
+    quitar(db().productos, id);
+  },
+  async listarPedidos(socioId) {
+    return copia(db().pedidos.filter((p) => !socioId || p.socioId === socioId)).sort((a, b) => b.fecha.localeCompare(a.fecha));
+  },
+  async crearPedido(p) {
+    upsert(db().pedidos, p, undefined, "ped");
+  },
+  async cambiarEstadoPedido(id, estado) {
+    const p = db().pedidos.find((x) => x.id === id);
+    if (p) p.estado = estado;
   },
 };
 

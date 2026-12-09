@@ -25,6 +25,10 @@ export type Usuario = {
   cuotaVenceEl: string;
   /** Fecha ISO del último pago registrado. */
   ultimoPago?: string;
+  /** Fecha ISO de alta como socio. */
+  socioDesde?: string;
+  /** Fecha ISO hasta la que vale el apto médico. */
+  aptoMedicoVence?: string;
 };
 
 export type EstadoCuota = "al_dia" | "vencida";
@@ -68,4 +72,75 @@ export type PagoPendiente = {
   fecha: string; // ISO
   /** Meses que cubre el pago. */
   meses: number;
+  /** Cómo dice el socio que pagó (si lo informó desde su portal). */
+  medio?: MedioPago;
+  /** Nro. de operación o comentario del socio. */
+  referencia?: string;
+};
+
+/* ───────────── Portal del socio ───────────── */
+
+export type MedioPago = "Transferencia" | "Mercado Pago" | "Efectivo";
+
+/** Pago ya acreditado (historial de cuotas del socio). */
+export type Pago = {
+  id: string;
+  socioId: string;
+  fecha: string; // ISO
+  monto: number;
+  meses: number;
+  medio: MedioPago;
+  /** Hasta qué fecha quedó paga la cuota con este pago. */
+  cubreHasta: string; // ISO
+};
+
+export type TipoMencion = "Premio" | "Mención" | "Convocatoria" | "Logro";
+
+/** Reconocimiento que el club le da a un socio (lo carga la comisión). */
+export type Mencion = {
+  id: string;
+  socioId: string;
+  socioNombre: string;
+  tipo: TipoMencion;
+  titulo: string;
+  detalle?: string;
+  fecha: string; // ISO
+};
+
+export type CategoriaProducto = "Juego" | "Entrenamiento" | "Abrigo" | "Accesorios";
+
+export type Producto = {
+  id: string;
+  nombre: string;
+  descripcion: string;
+  precio: number;
+  categoria: CategoriaProducto;
+  /** Ruta en /public. Sin foto se muestra un ícono. */
+  foto?: string;
+  /** Vacío = talle único. */
+  talles: string[];
+  /** false = no se puede pedir (sin stock). */
+  disponible: boolean;
+};
+
+export type ItemPedido = {
+  productoId: string;
+  nombre: string;
+  talle?: string;
+  cantidad: number;
+  precioUnitario: number;
+};
+
+export type EstadoPedido = "pendiente" | "listo" | "entregado" | "cancelado";
+
+/** Pedido de indumentaria. Se paga y retira en la secretaría (sin pago online por ahora). */
+export type Pedido = {
+  id: string;
+  socioId: string;
+  socioNombre: string;
+  fecha: string; // ISO
+  items: ItemPedido[];
+  total: number;
+  estado: EstadoPedido;
+  nota?: string;
 };
