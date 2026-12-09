@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Encabezado, { Esqueleto } from "@/components/admin/Encabezado";
 import GestorFixture from "@/components/admin/GestorFixture";
 import { exigirAdminPagina } from "@/lib/auth/sesion";
 import { repo } from "@/lib/datos/repositorio";
 import { hoyISO } from "@/lib/datos/fechas";
+
+export const metadata: Metadata = { title: "Fixture" };
 
 export default function FixtureAdminPage() {
   return (

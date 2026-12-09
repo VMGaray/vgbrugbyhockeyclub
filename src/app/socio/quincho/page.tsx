@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Users, X } from "lucide-react";
 import { TituloPortal, TituloSeccion } from "@/components/socio/Bloques";
@@ -10,6 +11,8 @@ import { repo } from "@/lib/datos/repositorio";
 import { hoyISO, sumarDias } from "@/lib/datos/fechas";
 import { DIAS_MAXIMOS_RESERVA, calcularOcupacion } from "@/lib/datos/quincho";
 import { formatearFecha } from "@/lib/club";
+
+export const metadata: Metadata = { title: "Reservar el quincho" };
 
 export default function QuinchoPage() {
   return (

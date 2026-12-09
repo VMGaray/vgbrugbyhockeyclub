@@ -16,7 +16,7 @@ export default function CtaAsociate() {
     <section aria-labelledby="cta-titulo" className="section-club">
       <div className="container-club">
         <Reveal>
-          <div className="relative isolate overflow-hidden rounded-card border border-gold/30 bg-linear-to-br from-crimson/90 via-red-900 to-obsidian p-8 md:p-14">
+          <div className="relative isolate overflow-hidden rounded-card border border-gold/30 bg-linear-to-br from-crimson/90 via-red-900 to-obsidian p-6 sm:p-8 md:p-14">
             <div aria-hidden className="absolute -top-24 -right-24 -z-10 size-96 rounded-full bg-gold/25 blur-3xl" />
             <div className="grid items-center gap-10 lg:grid-cols-2">
               <div>
@@ -48,10 +48,10 @@ export default function CtaAsociate() {
                 {beneficios.map(({ Icono, texto }) => (
                   <li
                     key={texto}
-                    className="flex flex-col gap-3 rounded-2xl border border-white/15 bg-black/25 p-4 backdrop-blur-sm md:p-5"
+                    className="flex min-w-0 flex-col gap-3 rounded-2xl border border-white/15 bg-black/25 p-3.5 backdrop-blur-sm sm:p-4 md:p-5"
                   >
                     <Icono size={24} className="text-gold" aria-hidden />
-                    <span className="font-semibold text-white">{texto}</span>
+                    <span className="text-sm font-semibold break-words hyphens-auto text-white sm:text-base">{texto}</span>
                   </li>
                 ))}
               </ul>

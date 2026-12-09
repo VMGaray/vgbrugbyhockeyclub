@@ -83,9 +83,9 @@ export default function CalendarioQuincho({ ocupacion, hoy, maximo }: Props) {
           >
             <ChevronLeft size={20} aria-hidden />
           </button>
-          <h3 aria-live="polite" className="font-display text-2xl font-black text-ink uppercase">
+          <h2 aria-live="polite" className="font-display text-2xl font-black text-ink uppercase">
             {MESES[mes]} <span className="text-muted">{anio}</span>
-          </h3>
+          </h2>
           <button
             type="button"
             onClick={() => setOffset((o) => o + 1)}
@@ -126,7 +126,7 @@ export default function CalendarioQuincho({ ocupacion, hoy, maximo }: Props) {
                     ? "bg-gold text-black shadow-glow-gold"
                     : activo
                       ? completo
-                        ? "text-neutral-500 hover:bg-white/5"
+                        ? "text-neutral-400 line-through decoration-neutral-500 hover:bg-white/5"
                         : "text-ink hover:bg-white/10"
                       : "text-neutral-700"
                 } ${f === hoy ? "ring-1 ring-gold/50" : ""}`}
@@ -150,7 +150,7 @@ export default function CalendarioQuincho({ ocupacion, hoy, maximo }: Props) {
               <span className={`size-2 rounded-full ${colorPunto[e]}`} aria-hidden /> {textoEstado[e]}
             </li>
           ))}
-          <li className="text-neutral-500">Punto izquierdo: mediodía · derecho: noche</li>
+          <li className="text-muted">Punto izquierdo: mediodía · derecho: noche</li>
         </ul>
       </div>
 

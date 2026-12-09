@@ -14,12 +14,41 @@ import Novedades from "@/components/home/Novedades";
 import Ubicacion from "@/components/home/Ubicacion";
 import CtaAsociate from "@/components/home/CtaAsociate";
 import SponsorsMarquee from "@/components/SponsorsMarquee";
+import { COORDENADAS, INSTAGRAM_URL } from "@/lib/club";
+import { DESCRIPCION_SITIO, NOMBRE_SITIO, URL_SITIO } from "@/lib/sitio";
 import { deportesPublicos, fixturePublico, novedadesPublicas, sponsorsPublicos } from "@/lib/datos/publico";
 
+// Título, descripción e imagen para compartir vienen de layout.tsx; acá solo la URL canónica.
 export const metadata: Metadata = {
-  title: "VGB Rugby y Hockey Club",
-  description:
-    "Club de rugby y hockey en Villa General Belgrano, Córdoba. Horarios, fixture, novedades y portal de socios.",
+  alternates: { canonical: "/" },
+};
+
+/**
+ * Datos estructurados (JSON-LD): le dicen a Google que esto es un club deportivo,
+ * dónde queda y cuál es su Instagram. Ayuda a aparecer mejor en búsquedas y en Maps.
+ */
+const datosEstructurados = {
+  "@context": "https://schema.org",
+  "@type": "SportsOrganization",
+  name: NOMBRE_SITIO,
+  alternateName: "VGBRHC",
+  description: DESCRIPCION_SITIO,
+  url: URL_SITIO,
+  logo: `${URL_SITIO}/escudo1.png`,
+  image: `${URL_SITIO}/fotos/hero-club.jpg`,
+  sport: ["Rugby", "Hockey sobre césped"],
+  sameAs: [INSTAGRAM_URL],
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Villa General Belgrano",
+    addressRegion: "Córdoba",
+    addressCountry: "AR",
+  },
+  location: {
+    "@type": "Place",
+    name: "Predio del club",
+    geo: { "@type": "GeoCoordinates", latitude: COORDENADAS.lat, longitude: COORDENADAS.lng },
+  },
 };
 
 export default async function Home() {
@@ -35,6 +64,11 @@ export default async function Home() {
     // isolate: el fondo fijo (-z-10) queda detrás del contenido y no del layout.
     // overflow-x-clip: las sombras y efectos 3D no generan scroll lateral.
     <div className="relative isolate overflow-x-clip">
+      <script
+        type="application/ld+json"
+        // "<" escapado: así ningún texto puede cerrar el <script> antes de tiempo (recomendado por Next).
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(datosEstructurados).replace(/</g, "\\u003c") }}
+      />
       <FondoClub />
       <Navbar />
 

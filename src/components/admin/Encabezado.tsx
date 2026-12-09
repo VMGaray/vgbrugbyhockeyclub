@@ -30,7 +30,7 @@ export function Insignia({ tono, children }: { tono: "ok" | "alerta" | "peligro"
   const tonos = {
     ok: "border-emerald-400/30 bg-emerald-400/10 text-emerald-300",
     alerta: "border-gold/30 bg-gold/15 text-gold",
-    peligro: "border-crimson/40 bg-crimson/15 text-crimson-bright",
+    peligro: "border-crimson/40 bg-crimson/15 text-red-300",
     neutro: "border-line bg-white/5 text-neutral-300",
   };
   return (

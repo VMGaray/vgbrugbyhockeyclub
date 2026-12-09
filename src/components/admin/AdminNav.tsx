@@ -46,7 +46,7 @@ export default function AdminNav({ usuario }: { usuario: ReactNode }) {
       {/* Desktop */}
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 py-6 lg:flex">
         <Link href="/admin" className="flex items-center gap-3 rounded-2xl px-2">
-          <Escudo size={40} className="size-10 shrink-0" />
+          <Escudo preload size={40} className="size-10 shrink-0" />
           <span>
             <span className="block text-[11px] font-semibold tracking-widest text-gold uppercase">Club OS</span>
             <span className="block font-display text-xl leading-tight font-black text-ink uppercase">Panel Directivo</span>
@@ -89,10 +89,11 @@ export default function AdminNav({ usuario }: { usuario: ReactNode }) {
       </aside>
 
       {/* Mobile / tablet */}
-      <div className="sticky top-0 z-40 -mx-4 border-b border-line bg-obsidian/85 px-4 pt-3 backdrop-blur-xl md:-mx-8 md:px-8 lg:hidden">
+      {/* header: así el logo y el usuario quedan dentro de un landmark (lectores de pantalla) */}
+      <header className="sticky top-0 z-40 -mx-4 border-b border-line bg-obsidian/85 px-4 pt-3 backdrop-blur-xl md:-mx-8 md:px-8 lg:hidden">
         <div className="mb-3 flex items-center justify-between gap-3">
           <Link href="/admin" className="flex min-w-0 items-center gap-2">
-            <Escudo size={32} className="size-8 shrink-0" />
+            <Escudo preload size={32} className="size-8 shrink-0" />
             <span className="truncate font-display text-lg font-black text-ink uppercase">Panel Directivo</span>
           </Link>
           {usuario}
@@ -118,7 +119,7 @@ export default function AdminNav({ usuario }: { usuario: ReactNode }) {
             })}
           </ul>
         </nav>
-      </div>
+      </header>
     </>
   );
 }

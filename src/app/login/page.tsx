@@ -7,7 +7,8 @@ import FondoClub from "@/components/FondoClub";
 import FormularioLogin from "@/components/auth/FormularioLogin";
 
 export const metadata: Metadata = {
-  title: "Ingresar — VGB Rugby y Hockey Club",
+  title: "Ingresar al Portal de Socios",
+  robots: { index: false },
 };
 
 export default function LoginPage() {
@@ -24,7 +25,7 @@ export default function LoginPage() {
 
         <div className="rounded-card border border-line bg-surface/80 p-6 shadow-card backdrop-blur-xl md:p-8">
           <div className="mb-8 flex items-center gap-3">
-            <Escudo size={44} className="size-11 shrink-0" />
+            <Escudo preload size={44} className="size-11 shrink-0" />
             <div>
               <p className="text-xs font-semibold tracking-widest text-gold uppercase">Club OS</p>
               <h1 className="font-display text-3xl font-black text-ink uppercase">Ingresar</h1>

@@ -91,7 +91,7 @@ export default function DigitalCredential({
           <div className="flex items-center gap-3">
             <Escudo size={44} className="size-11 drop-shadow-[0_0_12px_rgba(234,179,8,0.4)]" />
             <div>
-              <p className="font-display text-sm font-bold tracking-[0.2em] text-gold uppercase">VGB Rugby &amp; Hockey</p>
+              <p className="font-display text-sm font-extrabold tracking-[0.2em] text-gold uppercase">VGB Rugby &amp; Hockey</p>
               <p className="font-mono text-xs text-neutral-400">SOCIO N° {numeroSocio}</p>
             </div>
           </div>
@@ -165,7 +165,7 @@ export default function DigitalCredential({
                 {cuotaAlDia ? <ShieldCheck size={18} aria-hidden /> : <ShieldAlert size={18} aria-hidden />}
                 {cuotaAlDia ? "Cuota al día" : "Cuota impaga"}
               </div>
-              {pie && <p className="relative z-10 mt-3 text-center text-xs text-neutral-500">{pie}</p>}
+              {pie && <p className="relative z-10 mt-3 text-center text-xs text-neutral-400">{pie}</p>}
             </motion.div>
           )}
         </AnimatePresence>

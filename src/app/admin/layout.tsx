@@ -5,7 +5,7 @@ import AdminNav from "@/components/admin/AdminNav";
 import UsuarioActual from "@/components/admin/UsuarioActual";
 
 export const metadata: Metadata = {
-  title: "Panel Directivo — VGB Rugby y Hockey Club",
+  title: { default: "Panel Directivo", template: "%s · Panel Directivo" },
   robots: { index: false },
 };
 

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Award, HeartPulse, Medal, Megaphone, Star, type LucideIcon } from "lucide-react";
 import DigitalCredential from "@/components/socio/DigitalCredential";
@@ -11,6 +12,8 @@ import { diasEntre } from "@/lib/datos/cuota";
 import type { TipoMencion } from "@/lib/datos/tipos";
 import { fechaCorta } from "@/lib/formato";
 import { qrSvg, textoCarnet } from "@/lib/qr";
+
+export const metadata: Metadata = { title: "Mi perfil" };
 
 export default function PerfilPage() {
   return (

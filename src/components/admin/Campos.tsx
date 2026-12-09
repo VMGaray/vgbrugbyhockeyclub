@@ -2,7 +2,7 @@ import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttribu
 
 /** Estilo común de inputs del club (oscuro, borde sutil, foco dorado). */
 export const estiloInput =
-  "w-full rounded-2xl border border-line bg-obsidian/60 px-4 py-2.5 text-ink placeholder:text-neutral-500 transition-colors hover:border-white/20 focus:border-gold focus:outline-none";
+  "w-full rounded-2xl border border-line bg-obsidian/60 px-4 py-2.5 text-ink placeholder:text-neutral-400 transition-colors hover:border-white/20 focus:border-gold focus:outline-none";
 
 type Base = { etiqueta: string; ayuda?: ReactNode; className?: string };
 

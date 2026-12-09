@@ -82,7 +82,7 @@ export default function Hero() {
             >
               <motion.p
                 variants={item}
-                className="inline-flex items-center gap-3 rounded-full border border-white/15 bg-black/40 py-1.5 pr-4 pl-1.5 text-[11px] font-semibold tracking-[0.25em] text-neutral-200 backdrop-blur-md sm:text-xs"
+                className="inline-flex items-center gap-3 rounded-full border border-white/15 bg-black/40 py-1.5 pr-4 pl-1.5 text-[11px] font-semibold tracking-[0.16em] text-neutral-200 sm:tracking-[0.25em] backdrop-blur-md sm:text-xs"
               >
                 {/* Franja del club */}
                 <span aria-hidden className="flex h-5 overflow-hidden rounded-full ring-1 ring-white/20">
@@ -109,10 +109,11 @@ export default function Hero() {
                 tercer tiempo.
               </motion.p>
 
-              <motion.div variants={item} className="mt-2 flex flex-wrap gap-3">
+              {/* Celular: botones a lo ancho (más fáciles de tocar); desde sm, uno al lado del otro. */}
+              <motion.div variants={item} className="mt-2 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
                 <a
                   href="#contacto"
-                  className="group inline-flex items-center gap-2 rounded-full bg-crimson px-7 py-3.5 font-bold text-white shadow-lg shadow-crimson/30 transition-all hover:bg-red-500 active:scale-95"
+                  className="group inline-flex items-center justify-center gap-2 rounded-full bg-crimson px-7 py-3.5 font-bold text-white shadow-lg shadow-crimson/30 transition-all hover:bg-red-500 active:scale-95"
                 >
                   Asociate ahora
                   <ArrowRight
@@ -123,7 +124,7 @@ export default function Hero() {
                 </a>
                 <Link
                   href="/socio"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-7 py-3.5 font-bold text-white backdrop-blur-md transition-all hover:border-gold/50 hover:bg-white/15 active:scale-95"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-7 py-3.5 font-bold text-white backdrop-blur-md transition-all hover:border-gold/50 hover:bg-white/15 active:scale-95"
                 >
                   <IdCard size={18} aria-hidden />
                   Portal de Socios

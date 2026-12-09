@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Encabezado, { Esqueleto } from "@/components/admin/Encabezado";
 import GestorMenciones from "@/components/admin/GestorMenciones";
 import { exigirAdminPagina } from "@/lib/auth/sesion";
 import { repo } from "@/lib/datos/repositorio";
 import { hoyISO } from "@/lib/datos/fechas";
+
+export const metadata: Metadata = { title: "Menciones" };
 
 export default function MencionesAdminPage() {
   return (

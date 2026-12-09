@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PackageCheck, X } from "lucide-react";
 import Tienda from "@/components/socio/Tienda";
@@ -9,6 +10,8 @@ import { exigirSocioPagina } from "@/lib/auth/sesion";
 import { repo } from "@/lib/datos/repositorio";
 import { ESTADO_PEDIDO } from "@/lib/datos/pedidos";
 import { fechaCorta, formatearPesos } from "@/lib/formato";
+
+export const metadata: Metadata = { title: "Tienda" };
 
 export default function TiendaPage() {
   return (
