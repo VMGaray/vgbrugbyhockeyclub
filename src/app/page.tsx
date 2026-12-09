@@ -11,12 +11,13 @@ import Deportes from "@/components/home/Deportes";
 import AgendaSemanal from "@/components/home/AgendaSemanal";
 import Fixture from "@/components/home/Fixture";
 import Novedades from "@/components/home/Novedades";
+import GaleriaDestacada from "@/components/home/GaleriaDestacada";
 import Ubicacion from "@/components/home/Ubicacion";
 import CtaAsociate from "@/components/home/CtaAsociate";
 import SponsorsMarquee from "@/components/SponsorsMarquee";
 import { COORDENADAS, INSTAGRAM_URL } from "@/lib/club";
 import { DESCRIPCION_SITIO, NOMBRE_SITIO, URL_SITIO } from "@/lib/sitio";
-import { deportesPublicos, fixturePublico, novedadesPublicas, sponsorsPublicos } from "@/lib/datos/publico";
+import { deportesPublicos, fixturePublico, fotosPublicas, novedadesPublicas, sponsorsPublicos } from "@/lib/datos/publico";
 
 // Título, descripción e imagen para compartir vienen de layout.tsx; acá solo la URL canónica.
 export const metadata: Metadata = {
@@ -34,7 +35,7 @@ const datosEstructurados = {
   alternateName: "VGBRHC",
   description: DESCRIPCION_SITIO,
   url: URL_SITIO,
-  logo: `${URL_SITIO}/escudo1.png`,
+  logo: `${URL_SITIO}/icono-512.png`,
   image: `${URL_SITIO}/fotos/hero-club.jpg`,
   sport: ["Rugby", "Hockey sobre césped"],
   sameAs: [INSTAGRAM_URL],
@@ -53,11 +54,12 @@ const datosEstructurados = {
 
 export default async function Home() {
   // Lecturas cacheadas: el panel admin las invalida al guardar (ver src/lib/datos/publico.ts).
-  const [deportes, fixture, novedades, sponsors] = await Promise.all([
+  const [deportes, fixture, novedades, sponsors, fotos] = await Promise.all([
     deportesPublicos(),
     fixturePublico(),
     novedadesPublicas(),
     sponsorsPublicos(),
+    fotosPublicas(),
   ]);
 
   return (
@@ -81,6 +83,7 @@ export default async function Home() {
         <AgendaSemanal deportes={deportes} />
         <Fixture fixture={fixture} />
         <Novedades novedades={novedades} />
+        <GaleriaDestacada fotos={fotos} />
         <Ubicacion />
         <CtaAsociate />
         <FaqAccordion deportes={deportes} />

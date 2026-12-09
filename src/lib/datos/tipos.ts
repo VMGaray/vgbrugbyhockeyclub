@@ -144,3 +144,44 @@ export type Pedido = {
   estado: EstadoPedido;
   nota?: string;
 };
+
+/* ───────────── Galería y plantel ───────────── */
+
+/** A qué sección pertenece una foto: filtra la galería y alimenta la página de cada deporte. */
+export type EtiquetaFoto = "Rugby" | "Hockey" | "Club";
+
+export type FotoGaleria = {
+  id: string;
+  /** Ruta en /public (p. ej. "/fotos/galeria/rugby-line.jpg"). */
+  src: string;
+  /** Qué se ve en la foto. Lo leen los lectores de pantalla y Google: describila en una frase. */
+  alt: string;
+  /** Partido, evento o sesión de fotos (agrupa y se muestra al ampliar). */
+  album: string;
+  etiqueta: EtiquetaFoto;
+  fecha: string; // ISO
+  /** Quién sacó la foto (se muestra al ampliarla). */
+  credito?: string;
+  /** Tamaño original en px: con él la grilla respeta la forma de la foto. Sin él se usa 4:3. */
+  ancho?: number;
+  alto?: number;
+  /** Aparece en la home y primero en la galería. */
+  destacada?: boolean;
+};
+
+/** Roles posibles, en el orden en que se muestran (cuerpo técnico primero). */
+export const ROLES_PLANTEL = ["Entrenador/a", "Ayudante", "Preparador/a físico/a", "Manager", "Capitán/a", "Jugador/a"] as const;
+export type RolPlantel = (typeof ROLES_PLANTEL)[number];
+/** Roles del cuerpo técnico (el resto es plantel). */
+export const esCuerpoTecnico = (rol: RolPlantel) => ROLES_PLANTEL.indexOf(rol) < 4;
+
+/** Integrante del plantel o del cuerpo técnico de una categoría. */
+export type Integrante = {
+  id: string;
+  deporte: "Rugby" | "Hockey";
+  categoria: string;
+  nombre: string;
+  rol: RolPlantel;
+  /** Puesto en la cancha (p. ej. "Apertura", "Arquera"). */
+  puesto?: string;
+};

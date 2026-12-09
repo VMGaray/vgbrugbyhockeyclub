@@ -5,35 +5,47 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Menu, X } from "lucide-react";
 import Escudo from "@/components/Escudo";
-import { enlacesSecciones } from "@/lib/club";
+import { enlacesNavegacion } from "@/lib/club";
 
 /** Desde este ancho se muestran los links en la barra (lg de Tailwind). */
 const ANCHO_DESKTOP = 1024;
 
-/** Sección visible en pantalla, para resaltar su link (scroll-spy). */
-function useSeccionActiva() {
+/** "/#club" → "club"; "/rugby" → null (no es una sección de la home). */
+const idSeccion = (href: string) => (href.startsWith("/#") ? href.slice(2) : null);
+
+/** Sección de la home visible en pantalla, para resaltar su link (scroll-spy). En otras páginas no encuentra nada. */
+function useSeccionActiva(activo: boolean) {
   const [activa, setActiva] = useState<string | null>(null);
   useEffect(() => {
-    const secciones = enlacesSecciones
-      .map(({ href }) => document.querySelector<HTMLElement>(href))
+    // Solo en la home: otras páginas pueden tener secciones con el mismo id (p. ej. #fixture en /rugby).
+    if (!activo) return;
+    const secciones = enlacesNavegacion
+      .map(({ href }) => idSeccion(href))
+      .map((id) => (id ? document.getElementById(id) : null))
       .filter((el): el is HTMLElement => Boolean(el));
     const obs = new IntersectionObserver(
       (entradas) => {
-        for (const e of entradas) if (e.isIntersecting) setActiva(`#${e.target.id}`);
+        for (const e of entradas) if (e.isIntersecting) setActiva(`/#${e.target.id}`);
       },
       // Franja horizontal en el centro del viewport: una sola sección activa a la vez.
       { rootMargin: "-45% 0px -50% 0px" },
     );
     secciones.forEach((s) => obs.observe(s));
     return () => obs.disconnect();
-  }, []);
+  }, [activo]);
   return activa;
 }
 
-export default function Navbar() {
+/**
+ * `actual`: ruta de la página interna en la que estamos (p. ej. "/rugby"), para marcar su link.
+ * En la home no se pasa y se marca la sección visible.
+ */
+export default function Navbar({ actual }: { actual?: string }) {
   const [abierto, setAbierto] = useState(false);
   const reducirMovimiento = useReducedMotion();
-  const activa = useSeccionActiva();
+  const seccion = useSeccionActiva(!actual);
+  /** aria-current: "page" en la página actual; "location" en la sección visible de la home. */
+  const marca = (href: string) => (href === actual ? "page" : href === seccion ? "location" : undefined);
 
   useEffect(() => {
     if (!abierto) return;
@@ -64,18 +76,20 @@ export default function Navbar() {
         </Link>
 
         <div className="hidden items-center gap-0.5 lg:flex">
-          {enlacesSecciones.map(({ href, label }) => (
-            <a
-              key={href}
-              href={href}
-              aria-current={activa === href ? "location" : undefined}
-              className={`rounded-full px-3 py-2 text-sm font-medium transition-colors ${
-                activa === href ? "bg-white/10 text-gold" : "text-neutral-300 hover:text-gold"
-              }`}
-            >
-              {label}
-            </a>
-          ))}
+          {enlacesNavegacion
+            .filter((e) => !e.soloMenu)
+            .map(({ href, label }) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={marca(href)}
+                className={`rounded-full px-3 py-2 text-sm font-medium transition-colors ${
+                  marca(href) ? "bg-white/10 text-gold" : "text-neutral-300 hover:text-gold"
+                }`}
+              >
+                {label}
+              </Link>
+            ))}
           <Link
             href="/socio"
             className="ml-2 rounded-full bg-gold px-5 py-2 text-sm font-bold text-black transition-all hover:bg-gold-bright hover:shadow-glow-gold active:scale-95"
@@ -107,18 +121,18 @@ export default function Navbar() {
             className="absolute inset-x-0 top-full mt-2 origin-top rounded-3xl border border-line bg-surface/95 p-2 shadow-lg shadow-black/40 backdrop-blur-xl lg:hidden"
           >
             <ul className="grid grid-cols-2 gap-1">
-              {enlacesSecciones.map(({ href, label }) => (
+              {enlacesNavegacion.map(({ href, label }) => (
                 <li key={href}>
-                  <a
+                  <Link
                     href={href}
                     onClick={cerrar}
-                    aria-current={activa === href ? "location" : undefined}
+                    aria-current={marca(href)}
                     className={`block rounded-2xl px-4 py-3 font-medium active:bg-white/5 ${
-                      activa === href ? "text-gold" : "text-neutral-200"
+                      marca(href) ? "text-gold" : "text-neutral-200"
                     }`}
                   >
                     {label}
-                  </a>
+                  </Link>
                 </li>
               ))}
               <li className="col-span-2 mt-1">

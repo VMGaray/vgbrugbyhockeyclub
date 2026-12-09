@@ -9,7 +9,7 @@ import {
   UBICACION_TEXTO,
   WHATSAPP_TEXTO,
   WHATSAPP_URL,
-  enlacesSecciones,
+  enlacesNavegacion,
 } from "@/lib/club";
 
 // py-2: cada link mide ~36px de alto, cómodo para tocar en el celular.
@@ -33,17 +33,17 @@ export default function Footer() {
           <nav aria-label="Secciones">
             <h2 className={tituloFooter}>El club</h2>
             <ul className="grid grid-cols-2 gap-x-4 text-sm sm:grid-cols-1">
-              {enlacesSecciones.map(({ href, label }) => (
+              {enlacesNavegacion.map(({ href, label }) => (
                 <li key={href}>
-                  <a href={href} className={enlaceFooter}>
+                  <Link href={href} className={enlaceFooter}>
                     {label}
-                  </a>
+                  </Link>
                 </li>
               ))}
               <li>
-                <a href="#faq" className={enlaceFooter}>
+                <Link href="/#faq" className={enlaceFooter}>
                   Preguntas frecuentes
-                </a>
+                </Link>
               </li>
               <li>
                 <Link href="/socio" className={enlaceFooter}>
