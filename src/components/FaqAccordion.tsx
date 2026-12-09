@@ -8,7 +8,7 @@ import {
   MAPS_URL,
   UBICACION_TEXTO,
   WHATSAPP_URL,
-  deportes,
+  type Deporte,
 } from "@/lib/club";
 
 type Pregunta = { pregunta: string; respuesta: ReactNode };
@@ -17,7 +17,7 @@ const enlace =
   "font-semibold text-gold underline decoration-gold/40 decoration-2 underline-offset-4 transition-colors hover:text-gold-bright hover:decoration-gold-bright";
 
 /** Horarios generados desde los mismos datos que las tarjetas de "Nuestros deportes". */
-function HorariosReales() {
+function HorariosReales({ deportes }: { deportes: Deporte[] }) {
   return (
     <div className="flex flex-col gap-4">
       {deportes.map((d) => (
@@ -47,7 +47,8 @@ function HorariosReales() {
   );
 }
 
-const preguntas: Pregunta[] = [
+/** Las preguntas dependen de los horarios cargados en el panel admin. */
+const armarPreguntas = (deportes: Deporte[]): Pregunta[] => [
   {
     pregunta: "¿Cómo me asocio al club?",
     respuesta: (
@@ -71,7 +72,7 @@ const preguntas: Pregunta[] = [
   },
   {
     pregunta: "¿Qué días y horarios se entrena?",
-    respuesta: <HorariosReales />,
+    respuesta: <HorariosReales deportes={deportes} />,
   },
   {
     pregunta: "¿Dónde queda la cancha?",
@@ -152,7 +153,8 @@ function Item({
   );
 }
 
-export default function FaqAccordion() {
+export default function FaqAccordion({ deportes }: { deportes: Deporte[] }) {
+  const preguntas = armarPreguntas(deportes);
   const [abierta, setAbierta] = useState<number | null>(null);
 
   return (

@@ -14,6 +14,7 @@ import Novedades from "@/components/home/Novedades";
 import Ubicacion from "@/components/home/Ubicacion";
 import CtaAsociate from "@/components/home/CtaAsociate";
 import SponsorsMarquee from "@/components/SponsorsMarquee";
+import { deportesPublicos, fixturePublico, novedadesPublicas, sponsorsPublicos } from "@/lib/datos/publico";
 
 export const metadata: Metadata = {
   title: "VGB Rugby y Hockey Club",
@@ -21,7 +22,15 @@ export const metadata: Metadata = {
     "Club de rugby y hockey en Villa General Belgrano, Córdoba. Horarios, fixture, novedades y portal de socios.",
 };
 
-export default function Home() {
+export default async function Home() {
+  // Lecturas cacheadas: el panel admin las invalida al guardar (ver src/lib/datos/publico.ts).
+  const [deportes, fixture, novedades, sponsors] = await Promise.all([
+    deportesPublicos(),
+    fixturePublico(),
+    novedadesPublicas(),
+    sponsorsPublicos(),
+  ]);
+
   return (
     // isolate: el fondo fijo (-z-10) queda detrás del contenido y no del layout.
     // overflow-x-clip: las sombras y efectos 3D no generan scroll lateral.
@@ -31,16 +40,16 @@ export default function Home() {
 
       <main id="contenido" tabIndex={-1} className="outline-none">
         <Hero />
-        <SponsorsMarquee />
-        <ElClub />
+        <SponsorsMarquee sponsors={sponsors} />
+        <ElClub deportes={deportes} />
         <IdentidadBento />
-        <Deportes />
-        <AgendaSemanal />
-        <Fixture />
-        <Novedades />
+        <Deportes deportes={deportes} />
+        <AgendaSemanal deportes={deportes} />
+        <Fixture fixture={fixture} />
+        <Novedades novedades={novedades} />
         <Ubicacion />
         <CtaAsociate />
-        <FaqAccordion />
+        <FaqAccordion deportes={deportes} />
       </main>
 
       <Footer />

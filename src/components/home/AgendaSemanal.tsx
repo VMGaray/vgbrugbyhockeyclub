@@ -1,15 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { MapPin } from "lucide-react";
 import SectionHeader from "@/components/ui/SectionHeader";
 import Tabs from "@/components/ui/Tabs";
 import Reveal from "@/components/Reveal";
-import { deportes } from "@/lib/club";
+import type { Deporte } from "@/lib/club";
 
 const DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"] as const;
 type Dia = (typeof DIAS)[number];
-const FILTROS = ["Todos", ...deportes.map((d) => d.nombre)] as const;
 
 type Turno = { deporte: string; categoria: string; edad?: string; hora: string; lugar?: string };
 
@@ -24,22 +23,26 @@ function diasDe(texto: string): Dia[] {
 }
 
 /** Arma la grilla semanal a partir de los mismos datos que las tarjetas de deportes. */
-const agenda: Record<Dia, Turno[]> = Object.fromEntries(DIAS.map((d) => [d, [] as Turno[]])) as Record<Dia, Turno[]>;
-for (const d of deportes)
-  for (const c of d.categorias)
-    for (const h of c.horarios)
-      for (const dia of diasDe(h.dias))
-        agenda[dia].push({ deporte: d.nombre, categoria: c.nombre, edad: c.edad, hora: h.hora, lugar: h.lugar });
-for (const dia of DIAS) agenda[dia].sort((a, b) => a.hora.localeCompare(b.hora));
-const diasConActividad = DIAS.filter((d) => agenda[d].length > 0);
+function armarAgenda(deportes: Deporte[]) {
+  const agenda = Object.fromEntries(DIAS.map((d) => [d, [] as Turno[]])) as Record<Dia, Turno[]>;
+  for (const d of deportes)
+    for (const c of d.categorias)
+      for (const h of c.horarios)
+        for (const dia of diasDe(h.dias))
+          agenda[dia].push({ deporte: d.nombre, categoria: c.nombre, edad: c.edad, hora: h.hora, lugar: h.lugar });
+  for (const dia of DIAS) agenda[dia].sort((a, b) => a.hora.localeCompare(b.hora));
+  return { agenda, diasConActividad: DIAS.filter((d) => agenda[d].length > 0) };
+}
 
 const colorDeporte: Record<string, string> = {
   Rugby: "border-l-crimson",
   Hockey: "border-l-gold",
 };
 
-export default function AgendaSemanal() {
-  const [filtro, setFiltro] = useState<(typeof FILTROS)[number]>("Todos");
+export default function AgendaSemanal({ deportes }: { deportes: Deporte[] }) {
+  const filtros = useMemo(() => ["Todos", ...deportes.map((d) => d.nombre)], [deportes]);
+  const { agenda, diasConActividad } = useMemo(() => armarAgenda(deportes), [deportes]);
+  const [filtro, setFiltro] = useState("Todos");
 
   return (
     <section id="horarios" aria-labelledby="horarios-titulo" className="section-club">
@@ -51,7 +54,7 @@ export default function AgendaSemanal() {
           descripcion="Todos los entrenamientos de la semana en un vistazo. Filtrá por deporte."
         />
 
-        <Tabs opciones={FILTROS} valor={filtro} onChange={setFiltro} etiqueta="Filtrar por deporte">
+        <Tabs opciones={filtros} valor={filtro} onChange={setFiltro} etiqueta="Filtrar por deporte">
           {(panelId, tabId) => (
             <Reveal>
               <div

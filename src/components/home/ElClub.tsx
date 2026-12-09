@@ -1,23 +1,25 @@
 import { Compass, Flag, HeartHandshake, Shield, Trophy, Users, Utensils, type LucideIcon } from "lucide-react";
 import Reveal from "@/components/Reveal";
 import SectionHeader from "@/components/ui/SectionHeader";
-import { MISION, VISION, deportes, valores } from "@/lib/club";
+import { MISION, VISION, valores, type Deporte } from "@/lib/club";
 
 const iconosValores: LucideIcon[] = [Shield, Flag, Users, Utensils];
 
-const totalCategorias = deportes.reduce((n, d) => n + d.categorias.length, 0);
-const totalEntrenamientos = deportes
-  .flatMap((d) => d.categorias.flatMap((c) => c.horarios))
-  .reduce((n, h) => n + h.dias.split(/,| y /).length, 0);
-
-const cifras = [
+function armarCifras(deportes: Deporte[]) {
+  const totalCategorias = deportes.reduce((n, d) => n + d.categorias.length, 0);
+  const totalEntrenamientos = deportes
+    .flatMap((d) => d.categorias.flatMap((c) => c.horarios))
+    .reduce((n, h) => n + h.dias.split(/,| y /).length, 0);
+  return [
   { valor: String(deportes.length), etiqueta: "Deportes" },
   { valor: String(totalCategorias), etiqueta: "Categorías" },
   { valor: String(totalEntrenamientos), etiqueta: "Entrenamientos por semana" },
-  { valor: "4+", etiqueta: "Edad para empezar" },
-];
+    { valor: "4+", etiqueta: "Edad para empezar" },
+  ];
+}
 
-export default function ElClub() {
+export default function ElClub({ deportes }: { deportes: Deporte[] }) {
+  const cifras = armarCifras(deportes);
   return (
     <section id="club" aria-labelledby="club-titulo" className="section-club">
       <div className="container-club">
