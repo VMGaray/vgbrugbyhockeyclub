@@ -87,3 +87,18 @@
 html[data-preloader-visto] #preloader {
   display: none;
 }
+
+/* Hero: la foto de los jugadores se funde con el fondo oscuro.
+   Celular/tablet: fundido arriba (detrás de la navbar) y abajo (hacia el texto).
+   Escritorio: además se funde hacia la izquierda, donde va el texto. */
+.hero-foto-mascara {
+  mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 82%, transparent);
+}
+@media (min-width: 80rem) {
+  .hero-foto-mascara {
+    mask-image:
+      linear-gradient(to right, transparent, #000 24%),
+      linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+    mask-composite: intersect;
+  }
+}
