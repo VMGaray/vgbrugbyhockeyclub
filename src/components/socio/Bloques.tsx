@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { AlertTriangle, ArrowRight, BellRing, Clock, type LucideIcon } from "lucide-react";
+import { AlertTriangle, ArrowRight, BellRing, Clock, Megaphone, type LucideIcon } from "lucide-react";
 import { formatearPesos, fechaCorta } from "@/lib/formato";
 import { cuandoRelativo, type SituacionCuota } from "@/lib/datos/cuota";
 
@@ -117,6 +117,21 @@ export function AvisoCuota({
     );
   }
   return null;
+}
+
+/** Comunicado importante sin leer: se destaca arriba del inicio hasta que el socio lo lee. */
+export function ComunicadoDestacado({ titulo, mensaje, otros }: { titulo: string; mensaje: string; otros: number }) {
+  return (
+    <Aviso
+      className="mb-4"
+      tono="alerta"
+      icono={Megaphone}
+      titulo={titulo}
+      accion={<BotonAviso href="/socio/avisos">{otros > 0 ? `Ver los ${otros + 1} avisos` : "Ver aviso"}</BotonAviso>}
+    >
+      {mensaje}
+    </Aviso>
+  );
 }
 
 function BotonAviso({ href, children }: { href: string; children: ReactNode }) {

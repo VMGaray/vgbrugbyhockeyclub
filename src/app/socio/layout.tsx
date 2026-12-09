@@ -5,6 +5,8 @@ import { ArrowLeft, LayoutDashboard, LogOut } from "lucide-react";
 import Escudo from "@/components/Escudo";
 import FondoClub from "@/components/FondoClub";
 import SocioNav from "@/components/socio/SocioNav";
+import { Campanita } from "@/components/socio/Avisos";
+import { resumenAvisos } from "@/lib/datos/resumen-avisos";
 import { cerrarSesion } from "@/lib/auth/acciones";
 import { obtenerSesion } from "@/lib/auth/sesion";
 
@@ -34,7 +36,7 @@ export default function SocioLayout({ children }: LayoutProps<"/socio">) {
           <div className="order-last w-full md:order-none md:w-auto">
             <SocioNav />
           </div>
-          <Suspense fallback={<div className="h-9 w-24" />}>
+          <Suspense fallback={<div className="h-9 w-32" />}>
             <Acciones />
           </Suspense>
         </header>
@@ -51,6 +53,7 @@ async function Acciones() {
   const sesion = await obtenerSesion();
   return (
     <div className="flex shrink-0 items-center gap-1">
+      {sesion && <Campanita inicial={await resumenAvisos(sesion.id)} />}
       {sesion?.rol === "admin" && (
         <Link
           href="/admin"

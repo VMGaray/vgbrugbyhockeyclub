@@ -10,8 +10,10 @@ import { exigirAdmin } from "@/lib/auth/sesion";
 import { ETIQUETAS } from "@/lib/datos/publico";
 import { repo } from "@/lib/datos/repositorio";
 import { esFechaISO } from "@/lib/datos/fechas";
+import { enlaceValido } from "@/lib/datos/avisos";
+import { fechaCorta } from "@/lib/formato";
 import { ROLES_PLANTEL } from "@/lib/datos/tipos";
-import type { CategoriaProducto, EtiquetaFoto, EstadoPedido, EstadoReserva, RolPlantel, TipoMencion, TurnoQuincho } from "@/lib/datos/tipos";
+import type { Aviso, DestinoAviso, CategoriaProducto, EtiquetaFoto, EstadoPedido, EstadoReserva, RolPlantel, TipoMencion, TurnoQuincho } from "@/lib/datos/tipos";
 import type { Novedad, Partido } from "@/lib/club";
 
 export type Resultado = { ok?: boolean; error?: string };
@@ -169,7 +171,22 @@ export async function crearReserva(_p: Resultado, fd: FormData): Promise<Resulta
 }
 
 export async function cambiarEstadoReserva(id: string, estado: EstadoReserva): Promise<Resultado> {
-  return ejecutar(() => repo.cambiarEstadoReserva(id, estado));
+  return ejecutar(async () => {
+    const antes = (await repo.listarReservas()).find((r) => r.id === id);
+    await repo.cambiarEstadoReserva(id, estado);
+    // Aviso al socio solo si el estado cambió de verdad a confirmada o rechazada.
+    if (!antes || antes.estado === estado || estado === "pendiente") return;
+    const cuando = `${fechaCorta(antes.fecha)} (turno ${antes.turno})`;
+    await avisarA(antes.socioId, antes.socioNombre, {
+      tipo: "quincho",
+      titulo: estado === "confirmada" ? "Reserva del quincho confirmada" : "Tu reserva del quincho no se pudo confirmar",
+      mensaje:
+        estado === "confirmada"
+          ? `Te esperamos el ${cuando}. Recordá dejar el quincho limpio al terminar.`
+          : `La reserva del ${cuando} fue rechazada. Elegí otro día libre en el calendario o consultá en la secretaría.`,
+      enlace: "/socio/quincho",
+    });
+  });
 }
 
 export async function borrarReserva(id: string): Promise<Resultado> {
@@ -213,7 +230,17 @@ export async function guardarMencion(_p: Resultado, fd: FormData): Promise<Resul
     exigir(TIPOS_MENCION.includes(tipo), "Elegí el tipo.");
     exigir(datos.titulo.length >= 3, "El título es muy corto.");
     exigir(esFechaISO(datos.fecha), "La fecha no es válida.");
-    await repo.guardarMencion(datos, opcional(fd, "id"));
+    const id = opcional(fd, "id");
+    await repo.guardarMencion(datos, id);
+    // Solo las menciones nuevas generan aviso (editar una vieja no vuelve a notificar).
+    if (!id) {
+      await avisarA(socio.id, socio.nombre, {
+        tipo: "mencion",
+        titulo: `¡Nueva distinción: ${datos.titulo}!`,
+        mensaje: `La comisión sumó ${tipo === "Mención" ? "una mención" : `un${tipo === "Convocatoria" ? "a" : ""} ${tipo.toLowerCase()}`} a tu perfil. ¡Felicitaciones!`,
+        enlace: "/socio/perfil#menciones",
+      });
+    }
   });
 }
 
@@ -254,7 +281,21 @@ export async function borrarProducto(id: string): Promise<Resultado> {
 }
 
 export async function cambiarEstadoPedido(id: string, estado: EstadoPedido): Promise<Resultado> {
-  return ejecutar(() => repo.cambiarEstadoPedido(id, estado));
+  return ejecutar(async () => {
+    const antes = (await repo.listarPedidos()).find((p) => p.id === id);
+    await repo.cambiarEstadoPedido(id, estado);
+    if (!antes || antes.estado === estado || (estado !== "listo" && estado !== "cancelado")) return;
+    const detalle = antes.items.map((i) => `${i.nombre}${i.cantidad > 1 ? ` (x${i.cantidad})` : ""}`).join(", ");
+    await avisarA(antes.socioId, antes.socioNombre, {
+      tipo: "tienda",
+      titulo: estado === "listo" ? "Tu pedido está listo para retirar" : "Tu pedido fue cancelado",
+      mensaje:
+        estado === "listo"
+          ? `${detalle}. Pasá por la secretaría: se paga al retirar.`
+          : `${detalle}. Si no lo esperabas, consultá en la secretaría.`,
+      enlace: "/socio/tienda",
+    });
+  });
 }
 
 /* ───────────── Galería ───────────── */
@@ -317,4 +358,46 @@ export async function guardarIntegrante(_p: Resultado, fd: FormData): Promise<Re
 
 export async function borrarIntegrante(id: string): Promise<Resultado> {
   return ejecutar(() => repo.borrarIntegrante(id), [ETIQUETAS.plantel]);
+}
+
+/* ───────────── Avisos para socios ───────────── */
+
+/** Aviso individual que genera el sistema (reserva, pedido, mención…). */
+async function avisarA(socioId: string, socioNombre: string, datos: Pick<Aviso, "tipo" | "titulo" | "mensaje" | "enlace">) {
+  await repo.publicarAviso({ ...datos, fecha: new Date().toISOString(), destino: { tipo: "socio", socioId, socioNombre } });
+}
+
+export async function enviarComunicado(_p: Resultado, fd: FormData): Promise<Resultado> {
+  return ejecutar(async () => {
+    const para = texto(fd, "destino");
+    let destino: DestinoAviso;
+    if (para === "todos") destino = { tipo: "todos" };
+    else if (para === "Rugby" || para === "Hockey") destino = { tipo: "deporte", deporte: para };
+    else if (para === "socio") {
+      const socio = await repo.obtenerUsuario(texto(fd, "socioId"));
+      exigir(socio && socio.rol === "socio", "Elegí a qué socio se lo mandás.");
+      destino = { tipo: "socio", socioId: socio.id, socioNombre: socio.nombre };
+    } else throw new ErrorValidacion("Elegí a quién le llega el aviso.");
+
+    const titulo = texto(fd, "titulo");
+    const mensaje = texto(fd, "mensaje");
+    const enlace = opcional(fd, "enlace");
+    exigir(titulo.length >= 4 && titulo.length <= 80, "El título tiene que tener entre 4 y 80 caracteres.");
+    exigir(mensaje.length >= 10 && mensaje.length <= 500, "El mensaje tiene que tener entre 10 y 500 caracteres.");
+    exigir(!enlace || enlaceValido(enlace), "El link tiene que ser una sección de la web (p. ej. /socio/quincho) o empezar con https://");
+
+    await repo.publicarAviso({
+      tipo: "comunicado",
+      titulo,
+      mensaje,
+      enlace,
+      importante: fd.get("importante") === "on",
+      fecha: new Date().toISOString(),
+      destino,
+    });
+  });
+}
+
+export async function borrarComunicado(id: string): Promise<Resultado> {
+  return ejecutar(() => repo.borrarAviso(id));
 }

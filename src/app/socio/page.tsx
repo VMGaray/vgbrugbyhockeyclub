@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowRight, Award, CalendarDays, CreditCard, ShoppingBag, Trophy } from "lucide-react";
 import DigitalCredential from "@/components/socio/DigitalCredential";
-import { AvisoCuota, TarjetaResumen, TituloPortal } from "@/components/socio/Bloques";
+import { AvisoCuota, ComunicadoDestacado, TarjetaResumen, TituloPortal } from "@/components/socio/Bloques";
 import { Esqueleto } from "@/components/admin/Encabezado";
 import { exigirSocioPagina } from "@/lib/auth/sesion";
 import { repo } from "@/lib/datos/repositorio";
@@ -22,13 +22,14 @@ export default function SocioInicio() {
 
 async function Contenido() {
   const sesion = await exigirSocioPagina();
-  const [socio, reservas, fixture, menciones, pendientes, pedidos] = await Promise.all([
+  const [socio, reservas, fixture, menciones, pendientes, pedidos, avisos] = await Promise.all([
     repo.obtenerUsuario(sesion.id),
     repo.listarReservas(sesion.id),
     repo.listarFixture(),
     repo.listarMenciones(sesion.id),
     repo.listarPagosPendientes(sesion.id),
     repo.listarPedidos(sesion.id),
+    repo.listarAvisos(sesion.id),
   ]);
   if (!socio) return <p className="text-muted">No encontramos tu ficha de socio. Hablá con la secretaría.</p>;
 
@@ -38,6 +39,7 @@ async function Contenido() {
   const proximos = fixture.filter((p) => p.fecha >= hoy && p.deporte === socio.deporte);
   const proximoPartido = proximos.find((p) => p.categoria === socio.categoria) ?? proximos[0];
   const ultimaMencion = menciones[0];
+  const importantes = avisos.filter((a) => a.importante && !a.leido);
   const pedidosAbiertos = pedidos.filter((p) => p.estado === "pendiente" || p.estado === "listo");
 
   return (
@@ -47,6 +49,8 @@ async function Contenido() {
         titulo={<>Hola, {socio.nombre.split(" ")[0]}</>}
         descripcion={`${socio.deporte} · ${socio.categoria}`}
       />
+
+      {importantes[0] && <ComunicadoDestacado titulo={importantes[0].titulo} mensaje={importantes[0].mensaje} otros={importantes.length - 1} />}
 
       <AvisoCuota situacion={cuota} venceEl={socio.cuotaVenceEl} pagosEnRevision={pendientes.length} />
 

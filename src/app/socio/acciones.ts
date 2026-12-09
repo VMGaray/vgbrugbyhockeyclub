@@ -6,7 +6,8 @@
  */
 import { refresh } from "next/cache";
 import { CUOTA_MENSUAL } from "@/lib/club";
-import { exigirSocio } from "@/lib/auth/sesion";
+import { exigirSocio, obtenerSesion } from "@/lib/auth/sesion";
+import { resumenAvisos, type ResumenAvisos } from "@/lib/datos/resumen-avisos";
 import { repo } from "@/lib/datos/repositorio";
 import { esFechaISO, hoyISO, sumarDias } from "@/lib/datos/fechas";
 import { DIAS_MAXIMOS_RESERVA, PERSONAS_MAXIMAS, TURNOS } from "@/lib/datos/quincho";
@@ -148,4 +149,21 @@ export async function actualizarContacto(_p: Resultado, fd: FormData): Promise<R
     exigir(!telefono || /^[\d\s()+-]{6,20}$/.test(telefono), "El teléfono solo puede tener números, espacios y guiones.");
     await repo.actualizarContacto(socio.id, { email, telefono });
   });
+}
+
+/* ───────────── Avisos ───────────── */
+
+/** Sin ids marca todos como leídos. */
+export async function marcarAvisosLeidos(ids?: string[]): Promise<Resultado> {
+  return ejecutar(async (socio) => {
+    exigir(ids === undefined || (Array.isArray(ids) && ids.length <= 100 && ids.every((i) => typeof i === "string")), "Pedido inválido.");
+    await repo.marcarAvisosLeidos(socio.id, ids);
+  });
+}
+
+/** La campanita pregunta cada tanto si hay avisos nuevos (sin recargar la página). */
+export async function consultarAvisos(): Promise<ResumenAvisos | null> {
+  const sesion = await obtenerSesion();
+  if (!sesion) return null;
+  return resumenAvisos(sesion.id);
 }

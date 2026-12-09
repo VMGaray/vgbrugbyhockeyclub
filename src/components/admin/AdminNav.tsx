@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import {
   Award,
+  Bell,
   CalendarCheck,
   Clock,
   ExternalLink,
@@ -23,6 +24,7 @@ import Escudo from "@/components/Escudo";
 export const seccionesAdmin: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/admin", label: "Resumen", icon: LayoutDashboard },
   { href: "/admin/socios", label: "Socios y cuotas", icon: Users },
+  { href: "/admin/avisos", label: "Avisos a socios", icon: Bell },
   { href: "/admin/novedades", label: "Novedades", icon: Newspaper },
   { href: "/admin/fixture", label: "Fixture", icon: Trophy },
   { href: "/admin/horarios", label: "Horarios", icon: Clock },
