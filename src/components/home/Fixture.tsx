@@ -5,11 +5,11 @@ import { CalendarDays, Clock, Home, MapPin, Plane } from "lucide-react";
 import SectionHeader from "@/components/ui/SectionHeader";
 import Tabs from "@/components/ui/Tabs";
 import Reveal from "@/components/Reveal";
-import { FIXTURE_PROVISORIO, fixture, formatearFecha, type Partido } from "@/lib/club";
+import { FIXTURE_PROVISORIO, formatearFecha, type Partido } from "@/lib/club";
 
 const DEPORTES = ["Rugby", "Hockey"] as const;
 
-export default function Fixture() {
+export default function Fixture({ fixture }: { fixture: Partido[] }) {
   const [deporte, setDeporte] = useState<Partido["deporte"]>("Rugby");
   const partidos = fixture
     .filter((p) => p.deporte === deporte)
@@ -36,7 +36,7 @@ export default function Fixture() {
                 const f = formatearFecha(p.fecha);
                 const local = p.condicion === "Local";
                 return (
-                  <li key={p.fecha + p.categoria}>
+                  <li key={p.fecha + p.categoria + p.rival}>
                     <Reveal delay={i * 0.05}>
                       <article className="flex items-center gap-4 rounded-card border border-line bg-surface p-4 transition-colors hover:border-gold/40 md:gap-6 md:p-5">
                         <time

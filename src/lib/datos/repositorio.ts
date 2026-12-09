@@ -1,0 +1,213 @@
+/**
+ * Capa de datos del club.
+ *
+ * HOY: los datos viven en memoria del servidor (arrancan con src/lib/datos/semilla.ts).
+ * Sirve para probar todo el panel, pero los cambios se pierden al reiniciar `npm run dev`
+ * y no se comparten entre servidores.
+ *
+ * PARA CONECTAR UNA BASE REAL (Supabase, Neon + Drizzle, Prisma, Firebase…):
+ * escribí otro objeto que cumpla `RepositorioClub` y asignalo a `repo` al final del archivo.
+ * El resto de la app (panel, home, portal del socio) no cambia. Detalle en docs/panel-admin.md.
+ */
+import { crearSemilla, type BaseDeDatos } from "./semilla";
+import { hoyISO, sumarMeses } from "./fechas";
+import type {
+  CategoriaItem,
+  DeporteItem,
+  EstadoCuota,
+  EstadoReserva,
+  NovedadItem,
+  PagoPendiente,
+  PartidoItem,
+  ReservaQuincho,
+  SocioResumen,
+  Sponsor,
+  Usuario,
+} from "./tipos";
+
+type SinId<T> = Omit<T, "id">;
+
+export interface RepositorioClub {
+  // Usuarios y cuotas
+  buscarUsuarioPorEmail(email: string): Promise<Usuario | undefined>;
+  obtenerUsuario(id: string): Promise<SocioResumen | undefined>;
+  listarSocios(): Promise<SocioResumen[]>;
+  registrarPago(socioId: string, meses: number): Promise<void>;
+  listarPagosPendientes(): Promise<PagoPendiente[]>;
+  aprobarPago(pagoId: string): Promise<void>;
+  rechazarPago(pagoId: string): Promise<void>;
+
+  // Contenido de la web
+  listarNovedades(): Promise<NovedadItem[]>;
+  guardarNovedad(n: SinId<NovedadItem>, id?: string): Promise<void>;
+  borrarNovedad(id: string): Promise<void>;
+
+  listarFixture(): Promise<PartidoItem[]>;
+  guardarPartido(p: SinId<PartidoItem>, id?: string): Promise<void>;
+  borrarPartido(id: string): Promise<void>;
+
+  listarDeportes(): Promise<DeporteItem[]>;
+  guardarCategoria(deporte: string, c: SinId<CategoriaItem>, id?: string): Promise<void>;
+  borrarCategoria(id: string): Promise<void>;
+
+  listarSponsors(): Promise<Sponsor[]>;
+  guardarSponsor(s: SinId<Sponsor>, id?: string): Promise<void>;
+  borrarSponsor(id: string): Promise<void>;
+
+  // Quincho
+  listarReservas(): Promise<ReservaQuincho[]>;
+  crearReserva(r: SinId<ReservaQuincho>): Promise<void>;
+  cambiarEstadoReserva(id: string, estado: EstadoReserva): Promise<void>;
+  borrarReserva(id: string): Promise<void>;
+}
+
+export function estadoCuota(venceEl: string, hoy = hoyISO()): EstadoCuota {
+  return venceEl >= hoy ? "al_dia" : "vencida";
+}
+
+/** Quita la contraseña antes de que el dato salga del repositorio. */
+function resumir(usuario: Usuario): SocioResumen {
+  const u: Partial<Usuario> & Omit<Usuario, "password"> = { ...usuario };
+  delete u.password;
+  return { ...u, estadoCuota: estadoCuota(u.cuotaVenceEl) };
+}
+
+const nuevoId = (prefijo: string) => `${prefijo}${crypto.randomUUID().slice(0, 8)}`;
+
+/** Inserta o reemplaza por id. */
+function upsert<T extends { id: string }>(lista: T[], datos: SinId<T>, id: string | undefined, prefijo: string) {
+  if (id) {
+    const i = lista.findIndex((x) => x.id === id);
+    if (i === -1) throw new Error("No se encontró el registro a editar.");
+    lista[i] = { ...datos, id } as T;
+  } else {
+    lista.push({ ...datos, id: nuevoId(prefijo) } as T);
+  }
+}
+
+function quitar<T extends { id: string }>(lista: T[], id: string) {
+  const i = lista.findIndex((x) => x.id === id);
+  if (i !== -1) lista.splice(i, 1);
+}
+
+/**
+ * Se guarda en globalThis para que la recarga en caliente de `next dev`
+ * no borre los datos cada vez que se edita un archivo.
+ */
+const global = globalThis as typeof globalThis & { __vgbDB?: BaseDeDatos };
+const db = (): BaseDeDatos => (global.__vgbDB ??= crearSemilla());
+/** Copia profunda: quien lee no puede modificar la "base" por accidente. */
+const copia = <T,>(v: T): T => structuredClone(v);
+
+const repoMemoria: RepositorioClub = {
+  async buscarUsuarioPorEmail(email) {
+    const u = db().usuarios.find((x) => x.email.toLowerCase() === email.trim().toLowerCase());
+    return u && copia(u);
+  },
+  async obtenerUsuario(id) {
+    const u = db().usuarios.find((x) => x.id === id);
+    return u && resumir(u);
+  },
+  async listarSocios() {
+    return db()
+      .usuarios.filter((u) => u.rol === "socio")
+      .map(resumir)
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+  },
+  async registrarPago(socioId, meses) {
+    const u = db().usuarios.find((x) => x.id === socioId);
+    if (!u) throw new Error("Socio inexistente.");
+    const hoy = hoyISO();
+    // Si estaba vencida, el período nuevo arranca hoy; si no, se suma al vencimiento actual.
+    const desde = u.cuotaVenceEl >= hoy ? u.cuotaVenceEl : hoy;
+    u.cuotaVenceEl = sumarMeses(desde, meses);
+    u.ultimoPago = hoy;
+  },
+  async listarPagosPendientes() {
+    return copia(db().pagosPendientes);
+  },
+  async aprobarPago(pagoId) {
+    const pago = db().pagosPendientes.find((p) => p.id === pagoId);
+    if (!pago) return;
+    await this.registrarPago(pago.socioId, pago.meses);
+    quitar(db().pagosPendientes, pagoId);
+  },
+  async rechazarPago(pagoId) {
+    quitar(db().pagosPendientes, pagoId);
+  },
+
+  async listarNovedades() {
+    return copia(db().novedades).sort((a, b) => b.fecha.localeCompare(a.fecha));
+  },
+  async guardarNovedad(n, id) {
+    upsert(db().novedades, n, id, "n");
+  },
+  async borrarNovedad(id) {
+    quitar(db().novedades, id);
+  },
+
+  async listarFixture() {
+    return copia(db().fixture).sort((a, b) => a.fecha.localeCompare(b.fecha));
+  },
+  async guardarPartido(p, id) {
+    upsert(db().fixture, p, id, "p");
+  },
+  async borrarPartido(id) {
+    quitar(db().fixture, id);
+  },
+
+  async listarDeportes() {
+    return copia(db().deportes);
+  },
+  async guardarCategoria(deporte, c, id) {
+    const deportes = db().deportes;
+    const destino = deportes.find((d) => d.nombre === deporte);
+    if (!destino) throw new Error("Deporte inexistente.");
+    if (id) {
+      // Si cambió de deporte, se mueve.
+      for (const d of deportes) if (d !== destino) quitar(d.categorias, id);
+      const i = destino.categorias.findIndex((x) => x.id === id);
+      if (i === -1) destino.categorias.push({ ...c, id });
+      else destino.categorias[i] = { ...c, id };
+    } else {
+      destino.categorias.push({ ...c, id: nuevoId("c") });
+    }
+  },
+  async borrarCategoria(id) {
+    for (const d of db().deportes) quitar(d.categorias, id);
+  },
+
+  async listarSponsors() {
+    return copia(db().sponsors);
+  },
+  async guardarSponsor(s, id) {
+    upsert(db().sponsors, s, id, "s");
+  },
+  async borrarSponsor(id) {
+    quitar(db().sponsors, id);
+  },
+
+  async listarReservas() {
+    return copia(db().reservas).sort((a, b) => a.fecha.localeCompare(b.fecha));
+  },
+  async crearReserva(r) {
+    upsert(db().reservas, r, undefined, "r");
+  },
+  async cambiarEstadoReserva(id, estado) {
+    const r = db().reservas.find((x) => x.id === id);
+    if (!r) return;
+    if (estado === "confirmada") {
+      const choca = db().reservas.some(
+        (x) => x.id !== id && x.estado === "confirmada" && x.fecha === r.fecha && x.turno === r.turno,
+      );
+      if (choca) throw new Error("Ya hay una reserva confirmada para ese día y turno.");
+    }
+    r.estado = estado;
+  },
+  async borrarReserva(id) {
+    quitar(db().reservas, id);
+  },
+};
+
+/** Repositorio activo. Cambiá esta línea para usar una base de datos real. */
+export const repo: RepositorioClub = repoMemoria;

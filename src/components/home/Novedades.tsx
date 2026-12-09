@@ -3,7 +3,7 @@ import FotoConRespaldo from "@/components/FotoConRespaldo";
 import InstagramIcon from "@/components/icons/InstagramIcon";
 import Reveal from "@/components/Reveal";
 import SectionHeader from "@/components/ui/SectionHeader";
-import { INSTAGRAM_URL, formatearFecha, novedades } from "@/lib/club";
+import { INSTAGRAM_URL, formatearFecha, type Novedad } from "@/lib/club";
 
 const colorEtiqueta: Record<string, string> = {
   Rugby: "bg-crimson text-white",
@@ -12,7 +12,7 @@ const colorEtiqueta: Record<string, string> = {
   Socios: "bg-white/15 text-white",
 };
 
-export default function Novedades() {
+export default function Novedades({ novedades }: { novedades: Novedad[] }) {
   const [destacada, ...resto] = [...novedades].sort((a, b) => b.fecha.localeCompare(a.fecha));
   if (!destacada) return null;
 

@@ -2,7 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Geist, Geist_Mono } from "next/font/google";
 import { Suspense } from "react";
 import BottomNav from "@/components/layout/BottomNav";
-import Preloader, { PRELOADER_KEY } from "@/components/Preloader";
+import Preloader from "@/components/Preloader";
+import { PRELOADER_KEY } from "@/lib/preloader";
 import "./globals.css";
 
 const geistSans = Geist({

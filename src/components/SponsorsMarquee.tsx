@@ -1,25 +1,10 @@
 import Image from "next/image";
 import Reveal from "@/components/Reveal";
 import { WHATSAPP_NUMERO } from "@/lib/club";
+import type { Sponsor } from "@/lib/datos/tipos";
 
 const SPONSOR_URL = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent("¡Hola! Me interesa sumarme como sponsor del VGB Rugby y Hockey Club.")}`;
 
-type Sponsor = {
-  nombre: string;
-  /** Ruta en /public, p. ej. "/sponsors/panaderia.png". Sin logo se muestra el placeholder. */
-  logo?: string;
-  url?: string;
-};
-
-// Cargá acá los sponsors reales.
-const sponsors: Sponsor[] = [
-  { nombre: "Sponsor 1" },
-  { nombre: "Sponsor 2" },
-  { nombre: "Sponsor 3" },
-  { nombre: "Sponsor 4" },
-  { nombre: "Sponsor 5" },
-  { nombre: "Sponsor 6" },
-];
 
 function Logo({ nombre, logo }: Sponsor) {
   return logo ? (
@@ -37,12 +22,13 @@ function Logo({ nombre, logo }: Sponsor) {
   );
 }
 
-function Lista({ duplicada = false }: { duplicada?: boolean }) {
+// Los sponsors se cargan desde el panel admin (/admin/sponsors).
+function Lista({ sponsors, duplicada = false }: { sponsors: Sponsor[]; duplicada?: boolean }) {
   return (
     // mx (no gap) para que cada copia mida exactamente el 50% del carril.
     <ul className="flex shrink-0" aria-hidden={duplicada || undefined}>
       {sponsors.map((s) => (
-        <li key={s.nombre} className="mx-4 shrink-0">
+        <li key={s.id} className="mx-4 shrink-0">
           {s.url ? (
             <a href={s.url} target="_blank" rel="noopener noreferrer" tabIndex={duplicada ? -1 : undefined}>
               <Logo {...s} />
@@ -56,7 +42,8 @@ function Lista({ duplicada = false }: { duplicada?: boolean }) {
   );
 }
 
-export default function SponsorsMarquee() {
+export default function SponsorsMarquee({ sponsors }: { sponsors: Sponsor[] }) {
+  if (sponsors.length === 0) return null;
   return (
     <section id="sponsors" aria-labelledby="sponsors-titulo" className="scroll-mt-24 pt-16 pb-4 md:pt-20">
       <Reveal>
@@ -69,8 +56,8 @@ export default function SponsorsMarquee() {
       </Reveal>
       <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
         <div className="flex w-max animate-marquee hover:[animation-play-state:paused] motion-reduce:animate-none">
-          <Lista />
-          <Lista duplicada />
+          <Lista sponsors={sponsors} />
+          <Lista sponsors={sponsors} duplicada />
         </div>
       </div>
       <p className="mt-6 px-4 text-center text-sm text-muted">

@@ -2,7 +2,7 @@ import { ArrowRight, Users } from "lucide-react";
 import FotoConRespaldo from "@/components/FotoConRespaldo";
 import Reveal from "@/components/Reveal";
 import SectionHeader from "@/components/ui/SectionHeader";
-import { deportes } from "@/lib/club";
+import type { Deporte } from "@/lib/club";
 
 /** Foto de cabecera de cada deporte (si no existe, FotoConRespaldo usa la aérea). */
 const fotosDeporte: Record<string, string> = {
@@ -10,7 +10,7 @@ const fotosDeporte: Record<string, string> = {
   Hockey: "/fotos/hockey.jpg",
 };
 
-export default function Deportes() {
+export default function Deportes({ deportes }: { deportes: Deporte[] }) {
   return (
     <section id="deportes" aria-labelledby="deportes-titulo" className="section-club">
       <div className="container-club">

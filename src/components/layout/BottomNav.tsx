@@ -5,18 +5,18 @@ import {
   Calendar,
   CreditCard,
   Home,
-  Settings,
   User,
-  Users,
-  Wallet,
   type LucideIcon,
 } from "lucide-react";
 
 type Item = { label: string; icon: LucideIcon; active?: boolean };
 type Seccion = { aria: string; items: Item[] };
 
-/** Ítems del dock según la sección. Las rutas públicas no tienen dock. */
-const secciones: Record<"socio" | "admin", Seccion> = {
+/**
+ * Ítems del dock según la sección. Las rutas públicas no tienen dock y el
+ * panel admin tiene su propia navegación (components/admin/AdminNav.tsx).
+ */
+const secciones: Record<"socio", Seccion> = {
   socio: {
     aria: "Navegación del socio",
     items: [
@@ -26,24 +26,14 @@ const secciones: Record<"socio" | "admin", Seccion> = {
       { label: "Perfil", icon: User },
     ],
   },
-  admin: {
-    aria: "Navegación de administración",
-    items: [
-      { label: "Inicio", icon: Home, active: true },
-      { label: "Socios", icon: Users },
-      { label: "Finanzas", icon: Wallet },
-      { label: "Configuración", icon: Settings },
-    ],
-  },
 };
 
 function seccionDe(pathname: string): Seccion | null {
   if (pathname.startsWith("/socio")) return secciones.socio;
-  if (pathname.startsWith("/admin")) return secciones.admin;
   return null;
 }
 
-/** Dock flotante de vidrio, compartido por el Portal del Socio y el Panel Directivo. */
+/** Dock flotante de vidrio del Portal del Socio. */
 export default function BottomNav() {
   const seccion = seccionDe(usePathname());
   if (!seccion) return null;

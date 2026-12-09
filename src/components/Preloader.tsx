@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Escudo from "@/components/Escudo";
+// Clave de sessionStorage: el script inline de layout.tsx usa la misma.
+import { PRELOADER_KEY } from "@/lib/preloader";
 
-/** Clave de sessionStorage. El script inline de layout.tsx usa la misma. */
-export const PRELOADER_KEY = "vgb-preloader-visto";
 /** Entrada 0.8s + pausa visible; recién a los 2.2s empieza la salida (0.6s). */
 const DURACION_MS = 2200;
 
