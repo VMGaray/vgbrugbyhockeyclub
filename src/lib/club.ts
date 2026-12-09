@@ -16,7 +16,9 @@ export const WHATSAPP_TEXTO = "Escribinos por WhatsApp";
 /** Mensaje que aparece precargado en el chat. */
 export const WHATSAPP_MENSAJE =
   "¡Hola! Quiero consultar información para sumarme al VGB Rugby y Hockey Club.";
-export const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(WHATSAPP_MENSAJE)}`;
+/** Link de WhatsApp con un mensaje precargado. */
+export const whatsappCon = (mensaje: string) => `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensaje)}`;
+export const WHATSAPP_URL = whatsappCon(WHATSAPP_MENSAJE);
 
 export const UBICACION_TEXTO = "Villa General Belgrano, Córdoba";
 export const MAPS_URL =
@@ -121,6 +123,11 @@ export type Partido = {
  */
 export const FIXTURE_PROVISORIO = true;
 export const fixture: Partido[] = [
+  // Ya jugados (con resultado: primero el tanteador de VGB).
+  { deporte: "Rugby", categoria: "Superior", fecha: "2026-08-09", hora: "15:30", rival: "Rival de ejemplo", condicion: "Local", lugar: "VGB Rugby y Hockey Club", resultado: "27 - 15" },
+  { deporte: "Rugby", categoria: "Superior", fecha: "2026-08-23", hora: "15:30", rival: "Rival de ejemplo", condicion: "Visitante", resultado: "12 - 19" },
+  { deporte: "Hockey", categoria: "Séptima", fecha: "2026-08-22", hora: "11:00", rival: "Rival de ejemplo", condicion: "Visitante", resultado: "2 - 1" },
+  { deporte: "Hockey", categoria: "Primera", fecha: "2026-08-29", hora: "16:00", rival: "Rival de ejemplo", condicion: "Local", lugar: "VGB Rugby y Hockey Club", resultado: "1 - 1" },
   { deporte: "Rugby", categoria: "Superior", fecha: "2027-03-13", hora: "16:00", rival: "Rival a confirmar", condicion: "Local", lugar: "VGB Rugby y Hockey Club" },
   { deporte: "Rugby", categoria: "Juveniles", fecha: "2027-03-20", hora: "11:00", rival: "Rival a confirmar", condicion: "Visitante" },
   { deporte: "Rugby", categoria: "Superior", fecha: "2027-03-27", hora: "16:00", rival: "Rival a confirmar", condicion: "Visitante" },
@@ -168,6 +175,17 @@ export const novedades: Novedad[] = [
   },
 ];
 
+/**
+ * Resultado "24 - 12" (primero VGB) → ganado / perdido / empatado.
+ * Si no se puede leer (p. ej. "Suspendido"), devuelve undefined.
+ */
+export function leerResultado(resultado?: string) {
+  const m = resultado?.match(/^\s*(\d+)\s*[-–a]\s*(\d+)\s*$/);
+  if (!m) return undefined;
+  const [vgb, rival] = [Number(m[1]), Number(m[2])];
+  return { vgb, rival, estado: vgb > rival ? "ganado" : vgb < rival ? "perdido" : "empatado" } as const;
+}
+
 /** Fecha ISO → "13 mar 2027". Sin Date para que el render sea idéntico en servidor y cliente. */
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 export function formatearFecha(iso: string) {
@@ -181,15 +199,47 @@ export const COORDENADAS = { lat: -31.96396300273914, lng: -64.54563969936648 };
 /** Mapa embebido de Google sin API key. */
 export const MAPS_EMBED_URL = `https://www.google.com/maps?q=${COORDENADAS.lat},${COORDENADAS.lng}&z=15&output=embed`;
 
-/** Secciones de la home: navbar, menú mobile y footer. */
-export const enlacesSecciones = [
-  { href: "#club", label: "El club" },
-  { href: "#deportes", label: "Deportes" },
-  { href: "#horarios", label: "Horarios" },
-  { href: "#fixture", label: "Fixture" },
-  { href: "#novedades", label: "Novedades" },
-  { href: "#ubicacion", label: "Ubicación" },
+/**
+ * Página propia de cada deporte (/rugby y /hockey).
+ * BORRADOR: los textos de presentación son una propuesta; revisarlos con cada subcomisión.
+ */
+export const paginasDeporte = [
+  {
+    href: "/rugby",
+    deporte: "Rugby",
+    foto: "/fotos/galeria/rugby-line.jpg",
+    fotoAlt: "Line out en el predio del club: un jugador de VGB salta a disputar la pelota",
+    lema: "Garra, respeto y tercer tiempo.",
+    intro:
+      "Desde Rugby Tag para los más chicos hasta el plantel Superior. Entrenamos en el predio del club con las sierras de fondo y competimos en los torneos de la región.",
+  },
+  {
+    href: "/hockey",
+    deporte: "Hockey",
+    foto: "/fotos/galeria/hockey-conduccion.jpg",
+    fotoAlt: "Jugadora de VGB conduce la bocha en la cancha de césped del club",
+    lema: "Palo, bocha y equipo.",
+    intro:
+      "Séptima, Sexta y Primera entrenan martes y jueves. Un grupo que crece cada temporada y que siempre tiene lugar para una jugadora más.",
+  },
 ] as const;
+export type PaginaDeporte = (typeof paginasDeporte)[number];
+
+/**
+ * Navegación del sitio: navbar, menú del celular y footer.
+ * Los links "/#…" son secciones de la home: funcionan desde cualquier página.
+ * `soloMenu`: no entra en la barra de escritorio (falta lugar), sí en el menú y el footer.
+ */
+export const enlacesNavegacion: { href: string; label: string; soloMenu?: boolean }[] = [
+  { href: "/#club", label: "El club" },
+  { href: "/rugby", label: "Rugby" },
+  { href: "/hockey", label: "Hockey" },
+  { href: "/#horarios", label: "Horarios" },
+  { href: "/#fixture", label: "Fixture" },
+  { href: "/#novedades", label: "Novedades" },
+  { href: "/galeria", label: "Galería" },
+  { href: "/#ubicacion", label: "Ubicación", soloMenu: true },
+];
 
 /* ───────────────────────── Cuota y pagos ───────────────────────── */
 

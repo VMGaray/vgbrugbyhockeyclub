@@ -1,7 +1,11 @@
 import Image from "next/image";
 
-/** Logo oficial del club. Si cambia el archivo, se actualiza solo acá. */
-export const ESCUDO_SRC = "/escudo1.png";
+/**
+ * Logo oficial del club, redibujado en vectorial (SVG): se ve nítido en cualquier tamaño.
+ * public/escudo.svg lleva "VGBRHC" en blanco (para fondos oscuros, como esta web);
+ * public/escudo-oscuro.svg, en negro (para fondos claros: papelería, documentos).
+ */
+export const ESCUDO_SRC = "/escudo.svg";
 
 type EscudoProps = {
   /** Tamaño en px (cuadrado). Para tamaños responsive, sumar clases en `className`. */

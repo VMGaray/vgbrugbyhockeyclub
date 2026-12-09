@@ -12,12 +12,15 @@
 import { CUOTA_MENSUAL } from "@/lib/club";
 import { crearSemilla, type BaseDeDatos } from "./semilla";
 import { hoyISO, sumarMeses } from "./fechas";
+import { ROLES_PLANTEL } from "./tipos";
 import type {
   CategoriaItem,
   DeporteItem,
   EstadoCuota,
   EstadoPedido,
   EstadoReserva,
+  FotoGaleria,
+  Integrante,
   MedioPago,
   Mencion,
   NovedadItem,
@@ -67,6 +70,17 @@ export interface RepositorioClub {
   listarSponsors(): Promise<Sponsor[]>;
   guardarSponsor(s: SinId<Sponsor>, id?: string): Promise<void>;
   borrarSponsor(id: string): Promise<void>;
+
+  // Galería y plantel
+  /** Destacadas primero; después de la más nueva a la más vieja. */
+  listarFotos(): Promise<FotoGaleria[]>;
+  guardarFoto(f: SinId<FotoGaleria>, id?: string): Promise<void>;
+  borrarFoto(id: string): Promise<void>;
+
+  /** Cuerpo técnico primero, después capitanes y jugadores (por nombre). */
+  listarPlantel(deporte?: Integrante["deporte"]): Promise<Integrante[]>;
+  guardarIntegrante(i: SinId<Integrante>, id?: string): Promise<void>;
+  borrarIntegrante(id: string): Promise<void>;
 
   // Quincho
   /** Sin socioId devuelve todas (el admin). El socio ve las suyas y, aparte, la ocupación. */
@@ -123,8 +137,8 @@ function quitar<T extends { id: string }>(lista: T[], id: string) {
  * no borre los datos cada vez que se edita un archivo.
  */
 // La clave lleva versión: si cambia la forma de la base, un `next dev` abierto arranca de cero.
-const global = globalThis as typeof globalThis & { __vgbDBv2?: BaseDeDatos };
-const db = (): BaseDeDatos => (global.__vgbDBv2 ??= crearSemilla());
+const global = globalThis as typeof globalThis & { __vgbDBv3?: BaseDeDatos };
+const db = (): BaseDeDatos => (global.__vgbDBv3 ??= crearSemilla());
 /** Copia profunda: quien lee no puede modificar la "base" por accidente. */
 const copia = <T,>(v: T): T => structuredClone(v);
 
@@ -237,6 +251,30 @@ const repoMemoria: RepositorioClub = {
   },
   async borrarSponsor(id) {
     quitar(db().sponsors, id);
+  },
+
+  async listarFotos() {
+    return copia(db().fotos).sort(
+      (a, b) => Number(Boolean(b.destacada)) - Number(Boolean(a.destacada)) || b.fecha.localeCompare(a.fecha),
+    );
+  },
+  async guardarFoto(f, id) {
+    upsert(db().fotos, f, id, "f");
+  },
+  async borrarFoto(id) {
+    quitar(db().fotos, id);
+  },
+
+  async listarPlantel(deporte) {
+    return copia(db().plantel.filter((i) => !deporte || i.deporte === deporte)).sort(
+      (a, b) => ROLES_PLANTEL.indexOf(a.rol) - ROLES_PLANTEL.indexOf(b.rol) || a.nombre.localeCompare(b.nombre, "es"),
+    );
+  },
+  async guardarIntegrante(i, id) {
+    upsert(db().plantel, i, id, "pl");
+  },
+  async borrarIntegrante(id) {
+    quitar(db().plantel, id);
   },
 
   async listarReservas(socioId) {

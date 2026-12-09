@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarDays, Clock, Home, MapPin, Plane } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, CalendarDays, Clock, Home, MapPin, Plane } from "lucide-react";
 import SectionHeader from "@/components/ui/SectionHeader";
 import Tabs from "@/components/ui/Tabs";
 import Reveal from "@/components/Reveal";
@@ -11,8 +12,9 @@ const DEPORTES = ["Rugby", "Hockey"] as const;
 
 export default function Fixture({ fixture }: { fixture: Partido[] }) {
   const [deporte, setDeporte] = useState<Partido["deporte"]>("Rugby");
+  // Solo lo que falta jugar: los resultados están en /rugby y /hockey.
   const partidos = fixture
-    .filter((p) => p.deporte === deporte)
+    .filter((p) => p.deporte === deporte && !p.resultado)
     .sort((a, b) => a.fecha.localeCompare(b.fecha));
 
   return (
@@ -92,6 +94,13 @@ export default function Fixture({ fixture }: { fixture: Partido[] }) {
                   </li>
                 )}
               </ol>
+              <Link
+                href={`/${deporte.toLowerCase()}#resultados`}
+                className="group mt-6 inline-flex items-center gap-2 text-sm font-bold text-gold transition-colors hover:text-gold-bright"
+              >
+                Ver resultados de {deporte.toLowerCase()}
+                <ArrowRight size={16} aria-hidden className="transition-transform group-hover:translate-x-1" />
+              </Link>
             </div>
           )}
         </Tabs>

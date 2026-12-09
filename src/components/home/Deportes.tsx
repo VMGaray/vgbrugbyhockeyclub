@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowRight, Users } from "lucide-react";
 import FotoConRespaldo from "@/components/FotoConRespaldo";
 import Reveal from "@/components/Reveal";
@@ -64,13 +65,15 @@ export default function Deportes({ deportes }: { deportes: Deporte[] }) {
                       </li>
                     ))}
                   </ul>
-                  <a
-                    href="#horarios"
-                    className="mt-auto inline-flex w-fit items-center gap-2 pt-6 text-sm font-bold text-gold transition-colors hover:text-gold-bright"
+                  <div className="mt-auto pt-6">
+                  <Link
+                    href={`/${nombre.toLowerCase()}`}
+                    className="inline-flex w-fit items-center gap-2 rounded-full bg-gold px-5 py-2.5 text-sm font-bold text-black transition-all hover:bg-gold-bright hover:shadow-glow-gold"
                   >
-                    Ver horarios de {nombre.toLowerCase()}
+                    Todo sobre {nombre.toLowerCase()}
                     <ArrowRight size={16} aria-hidden className="transition-transform group-hover:translate-x-1" />
-                  </a>
+                  </Link>
+                  </div>
                 </div>
               </article>
             </Reveal>

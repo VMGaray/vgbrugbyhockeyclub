@@ -15,10 +15,12 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     background_color: "#09090b",
     theme_color: "#09090b",
-    // PENDIENTE: con un escudo en alta resolución (512 px) sumar íconos de 192 y 512 px.
+    // Generados desde el escudo vectorial (public/escudo.svg).
     icons: [
-      { src: "/icon.png", sizes: "150x150", type: "image/png" },
-      { src: "/apple-icon.png", sizes: "150x150", type: "image/png" },
+      { src: "/icono-192.png", sizes: "192x192", type: "image/png" },
+      { src: "/icono-512.png", sizes: "512x512", type: "image/png" },
+      // "maskable": con margen extra, para que Android pueda recortarlo en círculo sin cortar el escudo.
+      { src: "/icono-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }

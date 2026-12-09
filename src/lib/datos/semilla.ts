@@ -4,9 +4,12 @@
  */
 import { CUOTA_MENSUAL, deportes, fixture, novedades } from "@/lib/club";
 import { CREDENCIALES_DEMO } from "./demo";
+import { fotosSemilla, plantelSemilla } from "./semilla-galeria";
 import { hoyISO, sumarDias, sumarMeses } from "./fechas";
 import type {
   DeporteItem,
+  FotoGaleria,
+  Integrante,
   MedioPago,
   Mencion,
   NovedadItem,
@@ -32,6 +35,8 @@ export type BaseDeDatos = {
   menciones: Mencion[];
   productos: Producto[];
   pedidos: Pedido[];
+  fotos: FotoGaleria[];
+  plantel: Integrante[];
 };
 
 /**
@@ -150,6 +155,8 @@ export function crearSemilla(): BaseDeDatos {
       { id: "m6", socioId: "u12", socioNombre: "Felipe Herrera", tipo: "Convocatoria", titulo: "Seleccionado juvenil de la Unión Cordobesa", fecha: sumarDias(hoy, -40) },
     ],
     productos: productosSemilla,
+    fotos: fotosSemilla,
+    plantel: plantelSemilla,
     pedidos: [
       {
         id: "ped1",

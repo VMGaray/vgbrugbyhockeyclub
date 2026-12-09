@@ -10,7 +10,8 @@ import { exigirAdmin } from "@/lib/auth/sesion";
 import { ETIQUETAS } from "@/lib/datos/publico";
 import { repo } from "@/lib/datos/repositorio";
 import { esFechaISO } from "@/lib/datos/fechas";
-import type { CategoriaProducto, EstadoPedido, EstadoReserva, TipoMencion, TurnoQuincho } from "@/lib/datos/tipos";
+import { ROLES_PLANTEL } from "@/lib/datos/tipos";
+import type { CategoriaProducto, EtiquetaFoto, EstadoPedido, EstadoReserva, RolPlantel, TipoMencion, TurnoQuincho } from "@/lib/datos/tipos";
 import type { Novedad, Partido } from "@/lib/club";
 
 export type Resultado = { ok?: boolean; error?: string };
@@ -254,4 +255,66 @@ export async function borrarProducto(id: string): Promise<Resultado> {
 
 export async function cambiarEstadoPedido(id: string, estado: EstadoPedido): Promise<Resultado> {
   return ejecutar(() => repo.cambiarEstadoPedido(id, estado));
+}
+
+/* ───────────── Galería ───────────── */
+
+const ETIQUETAS_FOTO: EtiquetaFoto[] = ["Club", "Rugby", "Hockey"];
+const rutaPublica = (ruta: string) => ruta.startsWith("/") && !ruta.startsWith("//") && !ruta.includes("..");
+const entero = (fd: FormData, campo: string) => {
+  const n = Number(texto(fd, campo));
+  return Number.isInteger(n) && n > 0 ? n : undefined;
+};
+
+export async function guardarFoto(_p: Resultado, fd: FormData): Promise<Resultado> {
+  return ejecutar(async () => {
+    const etiqueta = texto(fd, "etiqueta") as EtiquetaFoto;
+    const datos = {
+      src: texto(fd, "src"),
+      alt: texto(fd, "alt"),
+      album: texto(fd, "album"),
+      etiqueta,
+      fecha: texto(fd, "fecha"),
+      credito: opcional(fd, "credito"),
+      ancho: entero(fd, "ancho"),
+      alto: entero(fd, "alto"),
+      destacada: fd.get("destacada") === "on",
+    };
+    exigir(rutaPublica(datos.src), "La foto tiene que ser una ruta de la carpeta public, p. ej. /fotos/galeria/partido.jpg");
+    exigir(/\.(jpe?g|png|webp|avif)$/i.test(datos.src), "La foto tiene que ser .jpg, .png, .webp o .avif.");
+    exigir(datos.alt.length >= 10, "Describí qué se ve en la foto (al menos 10 caracteres): lo usan los lectores de pantalla.");
+    exigir(datos.album, "Indicá el álbum (partido o evento).");
+    exigir(ETIQUETAS_FOTO.includes(etiqueta), "Elegí si la foto es de Rugby, Hockey o del Club.");
+    exigir(esFechaISO(datos.fecha), "La fecha no es válida.");
+    await repo.guardarFoto(datos, opcional(fd, "id"));
+  }, [ETIQUETAS.fotos]);
+}
+
+export async function borrarFoto(id: string): Promise<Resultado> {
+  return ejecutar(() => repo.borrarFoto(id), [ETIQUETAS.fotos]);
+}
+
+/* ───────────── Plantel ───────────── */
+
+export async function guardarIntegrante(_p: Resultado, fd: FormData): Promise<Resultado> {
+  return ejecutar(async () => {
+    const deporte = texto(fd, "deporte");
+    const rol = texto(fd, "rol") as RolPlantel;
+    exigir(deporte === "Rugby" || deporte === "Hockey", "Elegí el deporte.");
+    const datos = {
+      deporte: deporte as "Rugby" | "Hockey",
+      categoria: texto(fd, "categoria"),
+      nombre: texto(fd, "nombre"),
+      rol,
+      puesto: opcional(fd, "puesto"),
+    };
+    exigir(datos.categoria, "Indicá la categoría.");
+    exigir(datos.nombre.length >= 2, "Indicá el nombre.");
+    exigir(ROLES_PLANTEL.includes(rol), "Elegí el rol.");
+    await repo.guardarIntegrante(datos, opcional(fd, "id"));
+  }, [ETIQUETAS.plantel]);
+}
+
+export async function borrarIntegrante(id: string): Promise<Resultado> {
+  return ejecutar(() => repo.borrarIntegrante(id), [ETIQUETAS.plantel]);
 }

@@ -10,6 +10,8 @@ export const ETIQUETAS = {
   fixture: "fixture",
   deportes: "deportes",
   sponsors: "sponsors",
+  fotos: "fotos",
+  plantel: "plantel",
 } as const;
 
 export async function novedadesPublicas() {
@@ -34,4 +36,16 @@ export async function sponsorsPublicos() {
   "use cache";
   cacheTag(ETIQUETAS.sponsors);
   return repo.listarSponsors();
+}
+
+export async function fotosPublicas() {
+  "use cache";
+  cacheTag(ETIQUETAS.fotos);
+  return repo.listarFotos();
+}
+
+export async function plantelPublico(deporte: "Rugby" | "Hockey") {
+  "use cache";
+  cacheTag(ETIQUETAS.plantel);
+  return repo.listarPlantel(deporte);
 }
