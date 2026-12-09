@@ -190,3 +190,18 @@ export const enlacesSecciones = [
   { href: "#novedades", label: "Novedades" },
   { href: "#ubicacion", label: "Ubicación" },
 ] as const;
+
+/* ───────────────────────── Cuota y pagos ───────────────────────── */
+
+/** PENDIENTE: valor real de la cuota social mensual, en pesos. */
+export const CUOTA_MENSUAL = 45_000;
+
+/**
+ * PENDIENTE: datos reales para transferir. Mientras estén vacíos,
+ * el portal del socio indica pedirlos en la secretaría.
+ */
+export const DATOS_TRANSFERENCIA = {
+  alias: "",
+  cbu: "",
+  titular: "VGB Rugby y Hockey Club",
+};

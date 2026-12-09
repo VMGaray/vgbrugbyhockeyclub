@@ -10,7 +10,7 @@ import { exigirAdmin } from "@/lib/auth/sesion";
 import { ETIQUETAS } from "@/lib/datos/publico";
 import { repo } from "@/lib/datos/repositorio";
 import { esFechaISO } from "@/lib/datos/fechas";
-import type { EstadoReserva, TurnoQuincho } from "@/lib/datos/tipos";
+import type { CategoriaProducto, EstadoPedido, EstadoReserva, TipoMencion, TurnoQuincho } from "@/lib/datos/tipos";
 import type { Novedad, Partido } from "@/lib/club";
 
 export type Resultado = { ok?: boolean; error?: string };
@@ -190,4 +190,68 @@ export async function aprobarPago(id: string): Promise<Resultado> {
 
 export async function rechazarPago(id: string): Promise<Resultado> {
   return ejecutar(() => repo.rechazarPago(id));
+}
+
+/* ───────────── Menciones y premios ───────────── */
+
+const TIPOS_MENCION: TipoMencion[] = ["Premio", "Mención", "Convocatoria", "Logro"];
+
+export async function guardarMencion(_p: Resultado, fd: FormData): Promise<Resultado> {
+  return ejecutar(async () => {
+    const socio = await repo.obtenerUsuario(texto(fd, "socioId"));
+    const tipo = texto(fd, "tipo") as TipoMencion;
+    const datos = {
+      socioId: socio?.id ?? "",
+      socioNombre: socio?.nombre ?? "",
+      tipo,
+      titulo: texto(fd, "titulo"),
+      detalle: opcional(fd, "detalle"),
+      fecha: texto(fd, "fecha"),
+    };
+    exigir(socio, "Elegí el socio.");
+    exigir(TIPOS_MENCION.includes(tipo), "Elegí el tipo.");
+    exigir(datos.titulo.length >= 3, "El título es muy corto.");
+    exigir(esFechaISO(datos.fecha), "La fecha no es válida.");
+    await repo.guardarMencion(datos, opcional(fd, "id"));
+  });
+}
+
+export async function borrarMencion(id: string): Promise<Resultado> {
+  return ejecutar(() => repo.borrarMencion(id));
+}
+
+/* ───────────── Tienda ───────────── */
+
+const CATEGORIAS_PRODUCTO: CategoriaProducto[] = ["Juego", "Entrenamiento", "Abrigo", "Accesorios"];
+
+export async function guardarProducto(_p: Resultado, fd: FormData): Promise<Resultado> {
+  return ejecutar(async () => {
+    const categoria = texto(fd, "categoria") as CategoriaProducto;
+    const precio = Number(texto(fd, "precio"));
+    const datos = {
+      nombre: texto(fd, "nombre"),
+      descripcion: texto(fd, "descripcion"),
+      precio,
+      categoria,
+      foto: opcional(fd, "foto"),
+      talles: texto(fd, "talles")
+        .split(",")
+        .map((t) => t.trim())
+        .filter(Boolean),
+      disponible: fd.get("disponible") === "on",
+    };
+    exigir(datos.nombre.length >= 3, "El nombre es muy corto.");
+    exigir(CATEGORIAS_PRODUCTO.includes(categoria), "Elegí la categoría.");
+    exigir(Number.isInteger(precio) && precio > 0, "El precio tiene que ser un número entero mayor a cero.");
+    exigir(!datos.foto || (datos.foto.startsWith("/") && !datos.foto.startsWith("//")), "La foto tiene que ser una ruta de la carpeta public, p. ej. /fotos/buzo.jpg");
+    await repo.guardarProducto(datos, opcional(fd, "id"));
+  });
+}
+
+export async function borrarProducto(id: string): Promise<Resultado> {
+  return ejecutar(() => repo.borrarProducto(id));
+}
+
+export async function cambiarEstadoPedido(id: string, estado: EstadoPedido): Promise<Resultado> {
+  return ejecutar(() => repo.cambiarEstadoPedido(id, estado));
 }

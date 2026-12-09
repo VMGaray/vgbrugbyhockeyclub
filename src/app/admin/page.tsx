@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowRight, CalendarCheck, CircleAlert, Check, Newspaper, Trophy, Users, Wallet, X } from "lucide-react";
+import { ArrowRight, Award, CalendarCheck, CircleAlert, Check, Newspaper, ShoppingBag, Trophy, Users, Wallet, X } from "lucide-react";
 import StatCard from "@/components/admin/StatCard";
 import Encabezado, { Esqueleto, Insignia, Vacio } from "@/components/admin/Encabezado";
 import { BotonAccion } from "@/components/admin/Botones";
@@ -30,12 +30,14 @@ const iniciales = (nombre: string) =>
 
 async function Contenido() {
   const sesion = await exigirAdminPagina();
-  const [socios, pagos, reservas, fixture] = await Promise.all([
+  const [socios, pagos, reservas, fixture, pedidos] = await Promise.all([
     repo.listarSocios(),
     repo.listarPagosPendientes(),
     repo.listarReservas(),
     repo.listarFixture(),
+    repo.listarPedidos(),
   ]);
+  const pedidosNuevos = pedidos.filter((p) => p.estado === "pendiente").length;
 
   const hoy = hoyISO();
   const vencidas = socios.filter((s) => s.estadoCuota === "vencida").length;
@@ -84,7 +86,9 @@ async function Contenido() {
                       <h3 className="truncate font-semibold text-ink">{p.socioNombre}</h3>
                       <p className="text-sm text-muted">
                         {fechaCorta(p.fecha)} · {p.meses === 1 ? "1 mes" : `${p.meses} meses`}
+                        {p.medio ? ` · ${p.medio}` : ""}
                       </p>
+                      {p.referencia && <p className="truncate text-xs text-muted">Ref.: {p.referencia}</p>}
                     </div>
                     <p className="font-display text-2xl font-black text-ink">{formatearPesos(p.monto)}</p>
                   </div>
@@ -139,6 +143,13 @@ async function Contenido() {
             </h2>
             <div className="grid grid-cols-2 gap-3">
               <Atajo href="/admin/novedades" icono={Newspaper} titulo="Publicar novedad" />
+              <Atajo
+                href="/admin/tienda"
+                icono={ShoppingBag}
+                titulo="Pedidos de la tienda"
+                detalle={pedidosNuevos ? `${pedidosNuevos} para preparar` : "Sin pedidos nuevos"}
+              />
+              <Atajo href="/admin/menciones" icono={Award} titulo="Dar una mención" />
               <Atajo
                 href="/admin/fixture"
                 icono={Trophy}

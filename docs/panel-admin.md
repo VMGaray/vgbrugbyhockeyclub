@@ -21,6 +21,8 @@ Lo que se carga en Novedades, Fixture, Horarios y Sponsors aparece en la home al
 | `/admin/fixture` | Fechas por deporte, próximas y jugadas, con resultado |
 | `/admin/horarios` | Categorías, entrenadores y horarios (alimentan deportes, agenda semanal y FAQ) |
 | `/admin/quincho` | Reservas: confirmar, rechazar, crear; no deja confirmar dos el mismo día y turno |
+| `/admin/tienda` | Pedidos de indumentaria de los socios (preparar, entregar, cancelar) y catálogo de productos |
+| `/admin/menciones` | Premios, convocatorias y logros de cada socio (los ve en su perfil) |
 | `/admin/sponsors` | Sponsors de la cinta "Nos acompañan" |
 
 ## Cómo está armado
@@ -40,7 +42,7 @@ Lo que se carga en Novedades, Fixture, Horarios y Sponsors aparece en la home al
 4. Reemplazar el login demo de `src/lib/auth/acciones.ts` por el del proveedor (y borrar contraseñas de la semilla y `src/lib/datos/demo.ts`).
 5. Definir `AUTH_SECRET` (texto largo al azar) en `.env.local` y en el hosting.
 
-Pendiente para más adelante: subir fotos/logos desde el panel (hoy se escribe la ruta de un archivo en `public/`), y que el socio pida la reserva del quincho y suba el comprobante desde su portal.
+Pendiente para más adelante: subir fotos/logos desde el panel (hoy se escribe la ruta de un archivo en `public/`) y adjuntar el comprobante de pago como archivo. El portal del socio está documentado en [portal-socio.md](portal-socio.md).
 
 ## Capturas
 

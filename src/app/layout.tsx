@@ -1,7 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Geist, Geist_Mono } from "next/font/google";
-import { Suspense } from "react";
-import BottomNav from "@/components/layout/BottomNav";
 import Preloader from "@/components/Preloader";
 import { PRELOADER_KEY } from "@/lib/preloader";
 import "./globals.css";
@@ -55,9 +53,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <Preloader />
         <div className="min-h-screen w-full bg-obsidian">{children}</div>
-        <Suspense fallback={null}>
-          <BottomNav />
-        </Suspense>
       </body>
     </html>
   );

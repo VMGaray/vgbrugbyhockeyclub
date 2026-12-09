@@ -1,93 +1,131 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowLeft, LogOut } from "lucide-react";
-import Escudo from "@/components/Escudo";
-import FondoClub from "@/components/FondoClub";
-import AccesosRapidos from "@/components/socio/AccesosRapidos";
+import { ArrowRight, Award, CalendarDays, CreditCard, ShoppingBag, Trophy } from "lucide-react";
 import DigitalCredential from "@/components/socio/DigitalCredential";
-import { cerrarSesion } from "@/lib/auth/acciones";
+import { AvisoCuota, TarjetaResumen, TituloPortal } from "@/components/socio/Bloques";
+import { Esqueleto } from "@/components/admin/Encabezado";
 import { exigirSocioPagina } from "@/lib/auth/sesion";
 import { repo } from "@/lib/datos/repositorio";
+import { hoyISO } from "@/lib/datos/fechas";
+import { cuandoRelativo, situacionCuota } from "@/lib/datos/cuota";
+import { fechaCorta } from "@/lib/formato";
+import { qrSvg, textoCarnet } from "@/lib/qr";
 
-export default function SocioDashboard() {
+export default function SocioInicio() {
   return (
-    // isolate: el fondo fijo (-z-10) queda detrás del contenido y no del layout.
-    <div className="relative isolate">
-      <FondoClub />
-
-      {/* pb-28: el dock flotante (BottomNav) no tapa el último contenido */}
-      <main className="mx-auto max-w-5xl px-4 pt-6 pb-28 md:px-8">
-        {/* Los datos dependen de quién inició sesión (cookie): se leen dentro de Suspense. */}
-        <Suspense fallback={<div className="h-96 animate-pulse rounded-card bg-surface/40" />}>
-          <Contenido />
-        </Suspense>
-      </main>
-    </div>
+    // Los datos dependen de quién inició sesión (cookie): se leen dentro de Suspense.
+    <Suspense fallback={<Esqueleto filas={3} />}>
+      <Contenido />
+    </Suspense>
   );
 }
 
 async function Contenido() {
   const sesion = await exigirSocioPagina();
-  const socio = await repo.obtenerUsuario(sesion.id);
-  const nombre = socio?.nombre ?? sesion.nombre;
+  const [socio, reservas, fixture, menciones, pendientes, pedidos] = await Promise.all([
+    repo.obtenerUsuario(sesion.id),
+    repo.listarReservas(sesion.id),
+    repo.listarFixture(),
+    repo.listarMenciones(sesion.id),
+    repo.listarPagosPendientes(sesion.id),
+    repo.listarPedidos(sesion.id),
+  ]);
+  if (!socio) return <p className="text-muted">No encontramos tu ficha de socio. Hablá con la secretaría.</p>;
+
+  const hoy = hoyISO();
+  const cuota = situacionCuota(socio.cuotaVenceEl, hoy);
+  const proximaReserva = reservas.find((r) => r.fecha >= hoy && r.estado !== "rechazada");
+  const proximos = fixture.filter((p) => p.fecha >= hoy && p.deporte === socio.deporte);
+  const proximoPartido = proximos.find((p) => p.categoria === socio.categoria) ?? proximos[0];
+  const ultimaMencion = menciones[0];
+  const pedidosAbiertos = pedidos.filter((p) => p.estado === "pendiente" || p.estado === "listo");
 
   return (
     <>
-      <header className="mb-8 flex items-center justify-between gap-4">
-        <div className="flex min-w-0 items-center gap-3">
-          <Escudo size={36} className="size-9 shrink-0" />
-          <div className="min-w-0">
-            <p className="text-xs font-semibold tracking-widest text-neutral-400 uppercase">Portal del Socio</p>
-            <h1 className="truncate font-display text-3xl font-black tracking-wide text-white uppercase">
-              Hola, {nombre.split(" ")[0]}
-            </h1>
-          </div>
-        </div>
-        <div className="flex shrink-0 items-center gap-1">
-          {sesion.rol === "admin" && (
-            <Link href="/admin" className="rounded-full px-3 py-2 text-sm font-semibold text-gold transition-colors hover:bg-white/5">
-              Panel
-            </Link>
-          )}
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-neutral-400 transition-colors hover:bg-white/5 hover:text-gold"
-          >
-            <ArrowLeft size={16} aria-hidden />
-            <span className="hidden sm:inline">Volver a la web</span>
-            <span className="sm:hidden">Web</span>
-          </Link>
-          <form action={cerrarSesion}>
-            <button
-              type="submit"
-              aria-label="Cerrar sesión"
-              title="Cerrar sesión"
-              className="rounded-full p-2 text-neutral-400 transition-colors hover:bg-white/5 hover:text-crimson-bright"
-            >
-              <LogOut size={18} aria-hidden />
-            </button>
-          </form>
-        </div>
-      </header>
+      <TituloPortal
+        eyebrow={`Socio N° ${socio.numeroSocio}`}
+        titulo={<>Hola, {socio.nombre.split(" ")[0]}</>}
+        descripcion={`${socio.deporte} · ${socio.categoria}`}
+      />
+
+      <AvisoCuota situacion={cuota} venceEl={socio.cuotaVenceEl} pagosEnRevision={pendientes.length} />
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        <section aria-label="Credencial digital" className="lg:col-span-5">
+        <section aria-label="Carnet digital" className="flex flex-col items-center gap-3 lg:col-span-5 lg:items-start">
           <DigitalCredential
-            nombre={nombre}
-            deporte={socio?.deporte ?? "—"}
-            categoria={socio?.categoria ?? "—"}
-            cuotaAlDia={socio?.estadoCuota !== "vencida"}
-            numeroSocio={socio?.numeroSocio}
+            nombre={socio.nombre}
+            deporte={socio.deporte}
+            categoria={socio.categoria}
+            cuotaAlDia={socio.estadoCuota === "al_dia"}
+            numeroSocio={socio.numeroSocio}
+            qrSvg={await qrSvg(textoCarnet(socio))}
+            pie={`Vigente hasta el ${fechaCorta(socio.cuotaVenceEl)}`}
           />
+          <p className="text-xs text-muted">Tocá el ícono del QR para mostrar tu código.</p>
         </section>
 
-        <section aria-labelledby="accesos-titulo" className="lg:col-span-7">
-          <h2 id="accesos-titulo" className="mb-4 font-display text-2xl font-black tracking-wide text-white uppercase">
-            Accesos Rápidos
-          </h2>
-          <AccesosRapidos />
+        <section aria-label="Tu resumen" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
+          <TarjetaResumen
+            href="/socio/cuota"
+            icono={CreditCard}
+            titulo="Cuota social"
+            tono={cuota.estado === "vencida" ? "peligro" : cuota.estado === "por_vencer" ? "alerta" : "ok"}
+            valor={cuota.estado === "vencida" ? "Vencida" : "Al día"}
+            detalle={
+              cuota.estado === "vencida"
+                ? `Venció ${cuandoRelativo(cuota.dias)}`
+                : `Vence ${cuandoRelativo(cuota.dias)} · ${fechaCorta(socio.cuotaVenceEl)}`
+            }
+          />
+          <TarjetaResumen
+            href="/socio/quincho"
+            icono={CalendarDays}
+            titulo="Quincho"
+            valor={proximaReserva ? fechaCorta(proximaReserva.fecha) : "Reservar"}
+            detalle={
+              proximaReserva
+                ? `${proximaReserva.turno} · ${proximaReserva.estado === "confirmada" ? "Confirmada" : "Pendiente de confirmación"}`
+                : "Mirá los turnos libres del calendario"
+            }
+          />
+          <TarjetaResumen
+            href="/#fixture"
+            icono={Trophy}
+            titulo={`Próximo partido · ${socio.deporte}`}
+            valor={proximoPartido ? fechaCorta(proximoPartido.fecha) : "Sin fechas"}
+            detalle={
+              proximoPartido
+                ? `${proximoPartido.categoria} vs ${proximoPartido.rival}${proximoPartido.hora ? ` · ${proximoPartido.hora} hs` : ""}`
+                : "Todavía no se cargó el fixture"
+            }
+          />
+          <TarjetaResumen
+            href="/socio/perfil#menciones"
+            icono={Award}
+            titulo="Menciones y premios"
+            valor={menciones.length ? `${menciones.length} ${menciones.length === 1 ? "logro" : "logros"}` : "Todavía ninguno"}
+            detalle={ultimaMencion ? `Último: ${ultimaMencion.titulo}` : "¡El próximo puede ser tuyo!"}
+          />
         </section>
       </div>
+
+      <Link
+        href="/socio/tienda"
+        className="group relative mt-8 flex items-center gap-5 overflow-hidden rounded-card border border-line bg-linear-to-r from-crimson/25 via-surface to-surface p-6 transition-colors hover:border-gold/40"
+      >
+        <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-gold/30 bg-gold/10 text-gold">
+          <ShoppingBag size={26} aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-display text-2xl font-black text-ink uppercase md:text-3xl">Tienda del club</span>
+          <span className="block text-sm text-muted">
+            {pedidosAbiertos.length
+              ? `Tenés ${pedidosAbiertos.length === 1 ? "1 pedido" : `${pedidosAbiertos.length} pedidos`} en curso.`
+              : "Camisetas, buzos y accesorios oficiales. Pedí online y retirá en la secretaría."}
+          </span>
+        </span>
+        <ArrowRight size={22} aria-hidden className="shrink-0 text-neutral-500 transition-all group-hover:text-gold motion-safe:group-hover:translate-x-1" />
+      </Link>
     </>
   );
 }

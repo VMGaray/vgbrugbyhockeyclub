@@ -37,3 +37,16 @@ export async function exigirAdmin(): Promise<Sesion> {
   if (sesion?.rol !== "admin") throw new NoAutorizado();
   return sesion;
 }
+
+export class SinSesion extends Error {
+  constructor() {
+    super("Tu sesión venció. Volvé a ingresar.");
+  }
+}
+
+/** Para Server Actions del portal: cualquier usuario logueado (socio o admin) actúa sobre sus propios datos. */
+export async function exigirSocio(): Promise<Sesion> {
+  const sesion = await obtenerSesion();
+  if (!sesion) throw new SinSesion();
+  return sesion;
+}
