@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowLeft } from "lucide-react";
 import Escudo from "@/components/Escudo";
+import AvisoDemo from "@/components/AvisoDemo";
 import FondoClub from "@/components/FondoClub";
 import FormularioLogin from "@/components/auth/FormularioLogin";
 
@@ -23,6 +24,7 @@ export default function LoginPage() {
           <ArrowLeft size={16} aria-hidden /> Volver a la web
         </Link>
 
+        <AvisoDemo className="mb-4" />
         <div className="rounded-card border border-line bg-surface/80 p-6 shadow-card backdrop-blur-xl md:p-8">
           <div className="mb-8 flex items-center gap-3">
             <Escudo preload size={44} className="size-11 shrink-0" />

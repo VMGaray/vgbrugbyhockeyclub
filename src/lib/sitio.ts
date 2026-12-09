@@ -21,3 +21,10 @@ export const URL_SITIO = (() => {
   if (vercel) return `https://${vercel}`;
   return "http://localhost:3000";
 })();
+
+/**
+ * Modo demo: la web se publica para mostrarla, con datos de ejemplo guardados en memoria.
+ * Muestra un aviso en el login, el portal y el panel, y pide a los buscadores que no la indexen.
+ * Se apaga cargando NEXT_PUBLIC_MODO_DEMO=false (cuando haya base de datos y datos reales).
+ */
+export const MODO_DEMO = process.env.NEXT_PUBLIC_MODO_DEMO?.trim().toLowerCase() !== "false";

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import AvisoDemo from "@/components/AvisoDemo";
 import FondoClub from "@/components/FondoClub";
 import AdminNav from "@/components/admin/AdminNav";
 import UsuarioActual from "@/components/admin/UsuarioActual";
@@ -28,6 +29,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
           />
         </Suspense>
         <main id="contenido" tabIndex={-1} className="min-w-0 flex-1 pb-20 outline-none">
+          <AvisoDemo className="mt-6 mb-2 lg:mt-8" />
           {children}
         </main>
       </div>
